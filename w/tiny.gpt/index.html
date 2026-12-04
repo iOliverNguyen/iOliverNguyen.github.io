@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Train a tiny GPT | Oliver Nguyen</title>
+  <meta name="description" content="Train a real, tiny GPT on your own GPU and watch it learn to invent plant and animal names, prompted by an emoji. Every demo shows its numbers, its math and runnable Python.">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/tiny.gpt/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Train a tiny GPT">
+  <meta property="og:description" content="Train a real, tiny GPT on your own GPU and watch it learn to invent plant and animal names, prompted by an emoji. Every demo shows its numbers, its math and runnable Python.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/tiny.gpt/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base-white_hu_41fe8774e30071f4.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Train a tiny GPT">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-11-30T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-11-30T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base-white_hu_41fe8774e30071f4.png">
+  <meta name="twitter:title" content="Train a tiny GPT">
+  <meta name="twitter:description" content="Train a real, tiny GPT on your own GPU and watch it learn to invent plant and animal names, prompted by an emoji. Every demo shows its numbers, its math and runnable Python.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-11-30T00:00:00Z","datePublished":"2026-11-30T00:00:00Z","description":"Train a real, tiny GPT on your own GPU and watch it learn to invent plant and animal names, prompted by an emoji. Every demo shows its numbers, its math and runnable Python.","headline":"Train a tiny GPT","image":"https://olivernguyen.io/og/base-white_hu_41fe8774e30071f4.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/tiny.gpt/","url":"https://olivernguyen.io/w/tiny.gpt/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="data.js"></script>
+<script defer src="kit.js"></script>
+<script defer src="tokenizer.js"></script>
+<script defer src="safetensors.js"></script>
+<script defer src="model.js"></script>
+<script defer src="judge.js"></script>
+<script defer src="kernels.js"></script>
+<script defer src="gpu.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="pretrained.js"></script>
+<script defer src="state.js"></script>
+<script defer src="share.js"></script>
+<script defer src="challenges.js"></script>
+<script defer src="demos/dataset.js"></script>
+<script defer src="demos/tokens.js"></script>
+<script defer src="demos/bigram.js"></script>
+<script defer src="demos/context.js"></script>
+<script defer src="demos/embed.js"></script>
+<script defer src="demos/attention.js"></script>
+<script defer src="demos/block.js"></script>
+<script defer src="demos/nextletter.js"></script>
+<script defer src="demos/sampler.js"></script>
+<script defer src="demos/nursery.js"></script>
+<script defer src="demos/overfit.js"></script>
+<script defer src="demos/oneVsEight.js"></script>
+<script defer src="demos/playground.js"></script>
+<script defer src="demos/download.js"></script>
+<script defer src="/lib/ia/py.js"></script>
+<link rel="stylesheet" href="style.css">
+<script>/* the no-WebGPU wording from the first paint (style.css); the nursery adds the class later when a GPU exists but no adapter comes back */ if (!navigator.gpu || /[?&]nogpu\b/.test(location.search)) document.documentElement.classList.add('nogpu');</script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links"><a href="/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Train a tiny GPT 🐸 (it names frogs)
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-11-30" itemprop="datePublished">2026-11-30</time>
+          &nbsp;·&nbsp; ~35 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <aside class="shared" id="shared" hidden aria-label="A name someone shared with you"></aside>
+
+<p class="hook">You've heard that ChatGPT "just predicts the next word". Fine. But how does guessing the next letter turn into inventing a frog that doesn't exist? Most explanations show a diagram of boxes labelled "attention", you nod along, and the magic stays magic.</p>
+<p class="hook">Let's find out the only honest way: <span class="when-gpu">by training one, right here, in about a minute.</span><span class="when-nogpu">by opening one up and looking at every number.</span> <span class="when-gpu">In this article we train a real GPT (a tiny one, with about 107,000 knobs) on your own graphics card, and it learns to invent names of plants and animals.</span><span class="when-nogpu">In this article a real GPT (a tiny one, with about 107,000 knobs) trains on a graphics card, and it learns to invent names of plants and animals.</span> You tell it what to invent with an emoji: 🐕 🐦 🐟 🐸 🐍 🌳 🌸 🌾. <span class="when-gpu">Nothing is pre-recorded. Every number you see is computed in your browser while you watch.</span><span class="when-nogpu replay">Your browser doesn't have WebGPU, so the training demos replay runs recorded with this exact code, and say so. Every other number you see is computed in your browser while you watch.</span><span class="when-noreplay">Your browser doesn't have WebGPU, so the training demos can't run here. Every other number you see is computed in your browser while you watch.</span> ✨</p>
+
+<p class="small">How to read this page: under each demo there are three drawers. <strong>▦ Numbers</strong> shows the current values, <strong>∑ Math</strong> the exact formulas with live numbers, and <strong>🐍 Python</strong> NumPy code you can edit and run right here, on the same model the demo uses. The main text makes sense with every drawer closed, so open them only when you want to go deeper. Some demos end with a small <strong>Try this</strong> challenge: the page checks it on the demo itself, and your ✓ stays.</p>
+
+<hr>
+
+<h2 id="the-whole-idea-in-one-picture">The whole idea in one picture</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 680 252" role="img" aria-label="The name so far, an emoji and the letters f r o, goes into the tiny GPT, which gives a probability for every possible next letter. One letter is picked, appended to the name, and the loop repeats. Below, in red, the training loop: compare the guess with the real next letter and nudge every knob a little.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22272a"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cc2a41"/></marker>
+  </defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <path d="M610,78 C610,6 85,6 85,76" fill="none" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="348" y="40" text-anchor="middle" fill="#6b6b6b" font-size="12">stick it on the end, ask again</text>
+
+    <text x="80" y="72" text-anchor="middle" fill="#6b6b6b" font-size="11">the name so far</text>
+    <rect x="12" y="80" width="136" height="46" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="80" y="108" text-anchor="middle" font-size="16">🐸 f r o</text>
+    <line x1="150" y1="103" x2="194" y2="103" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <rect x="198" y="60" width="154" height="88" rx="10" fill="#fff" stroke="#cc2a41" stroke-width="2"/>
+    <text x="275" y="92" text-anchor="middle" font-weight="600">tiny GPT</text>
+    <text x="275" y="111" text-anchor="middle" fill="#6b6b6b" font-size="11.5">≈107K knobs</text>
+    <g fill="#cc2a41"><circle cx="239" cy="131" r="3.5"/><circle cx="257" cy="131" r="3.5"/><circle cx="275" cy="131" r="3.5"/><circle cx="293" cy="131" r="3.5"/><circle cx="311" cy="131" r="3.5"/></g>
+    <line x1="354" y1="103" x2="386" y2="103" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <text x="455" y="58" text-anchor="middle" fill="#6b6b6b" font-size="11">next letter?</text>
+    <g font-size="12">
+      <text x="400" y="78">g</text><rect x="414" y="69" width="92" height="11" rx="2" fill="#cc2a41"/><text x="510" y="78" font-size="10" fill="#6b6b6b">58%</text>
+      <text x="400" y="96">m</text><rect x="414" y="87" width="22" height="11" rx="2" fill="#d8d2cc"/><text x="440" y="96" font-size="10" fill="#6b6b6b">14%</text>
+      <text x="400" y="114">s</text><rect x="414" y="105" width="14" height="11" rx="2" fill="#d8d2cc"/><text x="432" y="114" font-size="10" fill="#6b6b6b">9%</text>
+      <text x="400" y="132">n</text><rect x="414" y="123" width="9" height="11" rx="2" fill="#d8d2cc"/><text x="427" y="132" font-size="10" fill="#6b6b6b">6%</text>
+      <text x="400" y="150" fill="#6b6b6b">…</text>
+    </g>
+    <line x1="530" y1="103" x2="556" y2="103" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+    <text x="610" y="72" text-anchor="middle" fill="#6b6b6b" font-size="11">pick one</text>
+    <rect x="560" y="80" width="100" height="46" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="610" y="108" text-anchor="middle" font-size="16">g</text>
+
+    <path d="M455,160 C455,214 275,214 275,152" fill="none" stroke="#cc2a41" stroke-width="1.8" marker-end="url(#ahr)"/>
+    <text x="366" y="230" text-anchor="middle" fill="#cc2a41" font-size="12">training: how surprised was it by the real next letter?</text>
+    <text x="366" y="247" text-anchor="middle" fill="#cc2a41" font-size="12">→ nudge every knob so it's a little less surprised</text>
+  </g>
+</svg>
+</figure>
+
+<p>A GPT is a <strong>next-letter guesser</strong>. Give it the start of a name and it gives back a probability for every letter that could come next. Pick one, stick it on the end, and ask again, until it picks "the name ends here". That's all generating text is. The 🐸 at the front is just the first token, and every guess depends on it: <strong>a prompt is just the first tokens</strong>. Training is the red loop: show the model real names, measure how surprised it was by each real next letter, and nudge every knob so it's a little less surprised next time. The rest of this article opens up each box.</p>
+
+<p class="small">About the 🐍 Python drawers: once this page has loaded, it downloads <a href="https://pyodide.org">Pyodide</a> (CPython compiled to WebAssembly) plus NumPy in the background, about 10 MB, so by the time you open a drawer Python is usually ready. Your code runs entirely in your browser; nothing is sent to a server.</p>
+
+<h2 id="a-model-that-has-read-every-frog-the-dataset">A model that has read every frog: the dataset</h2>
+
+<p>Before a model can invent a frog, it has to read a lot of real ones. Ours learns from 9,997 names of real plants and animals, taken from <a href="https://www.wikidata.org">Wikidata</a>, a free public database. They come in eight types, each with its emoji: dogs, birds, fish, frogs, snakes, trees, wildflowers and grasses. Every name is lowercase, at most 24 characters long, and uses only the letters a to z, spaces, hyphens and apostrophes.</p>
+
+<figure class="demo" id="dataset">
+  <div class="demo-label">The dataset · 9,997 real names from Wikidata</div>
+  <div class="btns" id="ds-types" role="group" aria-label="type"></div>
+  <div class="stats" id="ds-stats"></div>
+  <div class="dslast" id="ds-last"></div>
+  <div class="dslist" id="ds-list" tabindex="0"></div>
+  <div class="btns"><button type="button" id="ds-shuffle">shuffle</button><button type="button" id="ds-reset">reset</button></div>
+  <figcaption>Tap a type to see all its names, and scroll the list (or press <strong>shuffle</strong> for a fresh order). Look at how the names of one type end.</figcaption>
+  <details class="panel" data-mat="dataset">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="dataset">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+from collections import Counter
+
+# injected: names ([type_idx, name] for all 9,997), types (the 8 emoji),
+# n_train (the first n_train names are the training split), selected (the type picked above)
+for i, emoji in enumerate(types):
+    mine = [n for t, n in names if t == i]
+    lengths = [len(n) for n in mine]
+    print(f"{emoji} {len(mine):5,} names, average length {sum(lengths) / len(lengths):4.1f}")
+
+print(f"\n{n_train:,} for training, {len(names) - n_train:,} held out for validation")
+
+last = Counter(n.split(" ")[-1] for t, n in names if t == selected)
+print(f"\nmost common last words of {types[selected]}:")
+for word, count in last.most_common(8):
+    print(f"  {word:14s} {count:4d}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: <strong>each type has a sound</strong>. 72% of the frog names end in "frog", and 59% of the snakes in "snake". Trees end in "oak" or "willow", grasses in "grass" or in long words like "panicgrass" and "alkaligrass". Birds and wildflowers are much more varied: their most common last words, "warbler" and "daisy", cover only 3 or 4% of them. The model has to pick up these patterns by itself, and the emoji is how we'll ask for one type or another.</p>
+
+<p>We hold 999 of the names aside as the <strong>validation set</strong>. The model never trains on them. They're how we'll check whether it learned the patterns or just memorised the list.</p>
+
+<h2 id="letters-to-numbers-tokens">Letters to numbers: tokens</h2>
+
+<p>A model can't read letters. It only does arithmetic, so first we turn each name into numbers. The simplest way is one number per character, and each of those pieces is called a <strong>token</strong>. Our vocabulary has 38 of them: the 29 characters that appear in the names, one token for each of the 8 emoji, and one special token, ".", which means "the name ends here".</p>
+
+<figure class="demo" id="tokens">
+  <div class="demo-label">The tokenizer · letters to numbers</div>
+  <div class="btns" id="tk-types" role="group" aria-label="type"></div>
+  <input type="text" class="tkin" id="tk-in" value="slender bush frog" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="a name to turn into tokens">
+  <div class="tkrow" id="tk-chips" aria-live="polite"></div>
+  <div class="tkmsg" id="tk-msg" aria-live="polite"></div>
+  <div class="btns"><button type="button" id="tk-reset">reset</button></div>
+  <figcaption>Type a name and pick an emoji. Each chip is one token, with its number under it. Try a capital letter, or a dot.</figcaption>
+  <div class="try" data-challenge="tokens"></div>
+  <details class="panel" data-mat="tokens">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="tokens">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+# injected: names (all 9,997), types (the 8 emoji), name + type_idx (from the demo),
+# T (the longest input, 26), js_row (the page's encoded row, or None)
+chars = sorted(set("".join(names)) - {"."} - set(types))   # sorted by code point
+itos = ["."] + types + chars                               # id -> token
+stoi = {s: i for i, s in enumerate(itos)}                  # token -> id
+print(f"{len(itos)} tokens:", " ".join(f"{i}:{s}" for i, s in enumerate(itos)))
+
+def encode(type_idx, name):
+    ids = [1 + type_idx] + [stoi[c] for c in name] + [0]   # emoji, letters, end
+    return ids + [-1] * (T + 1 - len(ids))                 # pad to T + 1
+
+if js_row is None:
+    print("\nThe name in the demo can't be encoded yet: fix it above and run again.")
+else:
+    row = encode(type_idx, name)
+    print(f"\n{types[type_idx]} {name!r} -> {row}")
+    print("same as the page:", row == js_row)
+    show("row", row)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: every name starts with its emoji and ends with ".", token 0. The emoji isn't part of the name. It's there so the model knows what to invent, and every guess after it can look back at it. That's all a <strong>prompt</strong> is: the first tokens. When you type a question into ChatGPT, it works the same way, with many more tokens.</p>
+
+<p>Big models use bigger tokens: whole words or pieces of words like "frog" and "ing", tens of thousands of different ones. We use single characters, so the vocabulary is tiny and you can see every token.</p>
+
+<h2 id="guess-the-next-letter-counting">Guess the next letter: counting</h2>
+
+<p>Now the real question: given the tokens so far, what comes next? Let's start with the simplest model that could possibly work, one that doesn't learn at all. Look only at the last token, and count. In the training names, how often does "r" come after "f"? How often does a name end right after "g"? Count every pair of neighbours in the 8,998 training names and you get a 38 × 38 table of counts, called a <strong>bigram</strong> model. To guess the next token, look up the row of the last one.</p>
+
+<figure class="demo wide" id="bigram">
+  <div class="demo-label">Counting pairs · which token follows which, in 8,998 training names</div>
+  <div class="bgwrap">
+    <div class="bgmap">
+      <canvas id="bg-cv" tabindex="0" aria-label="Heatmap of 38 by 38 counts: rows are the current token, columns the next token. Darker red means the pair is more common. Use the arrow keys to move the selected cell."></canvas>
+      <div class="legend"><span>row: this token</span><span>column: the next one</span><span>darker = more often (log scale) · white = never</span></div>
+    </div>
+    <div class="bgside">
+      <div class="readout small" id="bg-out" aria-live="polite"></div>
+      <div class="btns"><button type="button" class="primary" id="bg-generate">Generate</button><button type="button" id="bg-reset">reset</button></div>
+      <div class="bggen" id="bg-gen" aria-live="polite"></div>
+      <div class="stats"><span>validation loss <b id="bg-loss"></b></span><span>guessing blindly <b id="bg-uniform"></b></span></div>
+    </div>
+  </div>
+  <figcaption>Hover or tap a cell to see its count. Tap a row to see what usually follows that token. Press <strong>Generate</strong> for a name of each type: start at the emoji's row, pick a next token in proportion to the counts, move to its row, repeat until ".".</figcaption>
+  <details class="panel" data-mat="bigram">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="bigram">
+    <summary>∑ Math</summary>
+    <p>Write \(N_{a,b}\) for how many times token \(b\) follows token \(a\) in the training names, and \(V = 38\) for the number of tokens. The probability of \(b\) after \(a\) is its share of row \(a\), with one twist:</p>
+    $$p(b \mid a) = \frac{N_{a,b} + 1}{\sum_c N_{a,c} + V}$$
+    <p>The +1 is <strong>add-one smoothing</strong> (also called Laplace smoothing): pretend every pair was seen once more than it was. Without it, a pair that never happened in training gets \(p = 0\), its surprise \(-\log 0\) is infinite, and one unusual validation name would make the whole loss infinite. <strong>Generate</strong> samples from the raw counts, without the +1.</p>
+    <p>The surprise of one guess is \(-\log p\) (the natural log) of the probability given to the token that really came next. The loss is the average surprise over all \(n\) predicted tokens of the validation names, every letter and every end:</p>
+    $$L = \frac{1}{n}\sum_{i=1}^{n} -\log p(x_{i+1} \mid x_i)$$
+    <p>Right now, for the selected cell, and for the whole validation set (\(\log 38\) is the loss of guessing every token equally often):</p>
+    <div class="texlive" id="bg-tex"></div>
+    <div class="texlive" id="bg-tex2"></div>
+  </details>
+  <details class="panel py" data-py="bigram">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: vocab (the 38 tokens), train / val ([type_idx, name] rows),
+# T (26), js_val_loss (the loss the page computed)
+V = len(vocab)
+stoi = {s: i for i, s in enumerate(vocab)}
+
+def tokens(t, name):
+    return [1 + t] + [stoi[c] for c in name] + [0]     # emoji, letters, end
+
+N = np.zeros((V, V), dtype=np.int64)                   # N[a, b]: how often b follows a
+for t, name in train:
+    ids = tokens(t, name)
+    np.add.at(N, (ids[:-1], ids[1:]), 1)
+
+P = (N + 1) / (N.sum(axis=1, keepdims=True) + V)       # add-one smoothing
+
+surprise = []
+for t, name in val:
+    ids = tokens(t, name)
+    surprise.extend(-np.log(P[ids[:-1], ids[1:]]))
+loss = np.mean(surprise)
+print(f"{N.sum():,} pairs counted, {len(surprise):,} validation guesses scored")
+print(f"NumPy val loss {loss:.6f}   page (JS) {js_val_loss:.6f}")
+
+# one name per emoji, sampled from the raw counts
+rng = np.random.default_rng(0)
+for t in range(8):
+    a, name = 1 + t, ""
+    while len(name) < T - 1:
+        a = rng.choice(V, p=N[a] / N[a].sum())
+        if a == 0:
+            break
+        name += vocab[a]
+    print(vocab[1 + t], name)
+
+show("how each type starts (counts)", N[1:9, 9:], rows=vocab[1:9], cols=vocab[9:])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: the generated names look letter-shaped. A "q" is followed by "u" (156 times out of 157), vowels and consonants mostly take turns, and names stop after letters that often end a word. But look at the 🐸 name. The emoji's row picks the first letter, and that's the only time the emoji is ever looked at. <strong>After one letter, the model has forgotten what it was making</strong>. The row for "r" is the same whether it's writing a frog or an oak.</p>
+
+<p>How good is it, as a number? Let's score it on the 999 validation names. For each real next token, look up the probability the counts gave it, \(p\), and take \(-\log p\), the <strong>surprise</strong>. A sure, right guess (\(p = 1\)) costs 0. A guess that gave the right answer only a 1% chance costs 4.6. The average surprise over every next token is the <strong>loss</strong>, the same cross-entropy as in <a href="../neural.network/#loss">the neural network article</a>. For counting pairs it's <strong>2.59</strong>. Guessing all 38 tokens equally often would score \(\log 38 = 3.64\). Remember 2.59: it's the number our GPT has to beat.</p>
+
+<h2 id="why-counting-can-t-remember-context">Why counting can't remember: context</h2>
+
+<p>The counting model forgets everything but the last token. The obvious fix is to count longer contexts: instead of "what follows r?", ask "what follows 🐸 fr?". But then the table needs one row for every possible run of \(k\) tokens: 38 rows for one token, 38 × 38 = 1,444 for two, 38³ = 54,872 for three. Let's see how many of those rows the training names actually fill.</p>
+
+<figure class="demo" id="context">
+  <div class="demo-label">The context explosion · counted live from the training names</div>
+  <label class="sl"><span>context k</span><input type="range" min="1" max="6" step="1" value="3" id="cx-k" aria-label="context length k"><output id="cx-kout">3</output></label>
+  <div class="cxwrap">
+    <canvas id="cx-cv"></canvas>
+    <div class="cxside">
+      <div class="stats" id="cx-stats"></div>
+      <p class="small" id="cx-val"></p>
+    </div>
+  </div>
+  <div class="cxex" id="cx-ex"></div>
+  <div class="btns"><button type="button" id="cx-next">another name</button><button type="button" id="cx-reset">reset</button></div>
+  <figcaption>Drag <strong>context k</strong> from 1 to 6. The square stands for every possible context, and the red square inside it for the share the training names ever use (to scale; when it gets too small to see, the ring shows where it is). In the name below, red tokens follow a context seen in training and outlined ones don't. Press <strong>another name</strong> to check a different held-out name.</figcaption>
+  <details class="panel" data-mat="context">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="context">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+# injected: vocab (the 38 tokens), train ([type_idx, name] rows),
+# k (the slider), js_seen (the page's counts for k = 1..6)
+V = len(vocab)
+stoi = {s: i for i, s in enumerate(vocab)}
+
+for kk in range(1, 7):
+    seen = set()
+    for t, name in train:
+        ids = [1 + t] + [stoi[c] for c in name]   # the end "." is predicted, never read
+        for i in range(len(ids) - kk + 1):
+            seen.add(tuple(ids[i:i + kk]))
+    empty = 1 - len(seen) / V**kk
+    mark = "   <- the slider" if kk == k else ""
+    print(f"k={kk}  seen {len(seen):6,} of {V**kk:13,}   empty {100 * empty:8.4f}%   page: {js_seen[kk - 1]:,}{mark}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice: at \(k = 1\), 37 of the 38 rows have data (only "." never comes before anything). At \(k = 3\), 86.4% of the 54,872 rows are empty. At \(k = 6\) the table has 3,010,936,384 rows and the training names fill 50,202 of them: <strong>99.998% of the table is empty</strong>. Worse, the rows we'd need are often missing. In the validation names, 31% of the guesses that have six tokens before them follow six tokens that never appear together in training, so a six-token counting table has nothing to say about almost a third of its guesses.</p>
+
+<p>Our names are at most 24 characters long. A chatbot looks back over thousands of tokens, and no table could ever hold that. We need a model that <strong>learns which earlier tokens matter</strong>, so that "slender bush fr" and "giant tree fr" can share what they know about frogs instead of each needing a row of its own. That's what a GPT does, and it starts by turning every token into a little arrow of numbers.</p>
+
+<h2 id="each-letter-becomes-a-little-arrow-embeddings">Each letter becomes a little arrow: embeddings</h2>
+
+<p>The first thing our GPT does with a token is look it up in a table. The table is called <code>wte.weight</code> (GPT-2's name for it: <em>word token embeddings</em>), and it has one row for each of the 38 tokens, 64 numbers per row. "a" is token 12, so its row is row 12. That row is the token's <strong>embedding</strong>: an arrow in a space with 64 directions. Nobody picks these numbers. They start random, and training nudges them along with every other weight, so letters the model can use in the same way end up pointing the same way.</p>
+
+<p>We can't draw 64 directions. So the map below does what a shadow does to a 3-D object: it finds the two directions in which the 29 letters spread out the most, and shows where each letter falls on that flat plane. This is called <strong>principal component analysis</strong>, or PCA. Two kinds of token are left out. The model never reads "." (it only ever predicts it), so training never pushes on its row. And the 8 emoji only ever come first; they get their turn in the next section.</p>
+
+<figure class="demo" id="embed">
+  <div class="demo-label">The embedding map · 29 letters, 64 numbers each, flattened to 2</div>
+  <div class="emwrap">
+    <svg id="em-map" role="group" aria-label="Map of the 29 letters' embeddings, projected to two dimensions with PCA. Each letter is a focusable point; arrow keys move between them."></svg>
+    <div class="readout small" id="em-out" aria-live="polite"></div>
+  </div>
+  <div class="btns"><button type="button" id="em-reset">reset</button><span id="em-model" hidden></span></div>
+  <figcaption>Hover or tap a letter to see its 64 numbers (red positive, teal negative) and its four closest letters, measured with all 64 numbers and joined to it by lines. Arrow keys move between letters.</figcaption>
+  <details class="panel" data-mat="embed">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="embed">
+    <summary>∑ Math</summary>
+    <p>Write \(e_t\) for the 64 numbers of letter \(t\) (its row of <code>wte.weight</code>). Take the average arrow \(\mu\) of the 29 letters, and the 64 × 64 table \(C\) of how the numbers vary together (the covariance):</p>
+    $$\mu = \frac{1}{29}\sum_t e_t \qquad C = \frac{1}{29}\sum_t (e_t-\mu)(e_t-\mu)^\top$$
+    <p>The direction of largest spread is the eigenvector \(v_1\) of \(C\) with the largest eigenvalue \(\lambda_1\); \(v_2\) is the next one, at a right angle to it. Each letter's place on the map is how far it reaches along each:</p>
+    $$C\,v_1 = \lambda_1 v_1 \qquad x_t = (e_t-\mu)\cdot v_1 \qquad y_t = (e_t-\mu)\cdot v_2$$
+    <p>\(\lambda_1\) is the spread (variance) along \(v_1\), so \(\lambda_1 / \operatorname{tr} C\) is axis 1's share of all the spread. The page finds the eigenvectors with Jacobi rotations. An eigenvector can point either way, so the page flips each axis so that the letter farthest out lands on the positive side; that keeps the picture from flipping. The closest letters use the <strong>cosine similarity</strong>, which compares directions and ignores lengths (1 means the same direction, 0 a right angle):</p>
+    $$\cos(a, b) = \frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$$
+    <p>Right now, for the selected letter and its closest one:</p>
+    <div class="texlive" id="em-tex"></div>
+    <div class="texlive" id="em-tex2"></div>
+  </details>
+  <details class="panel py" data-py="embed">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab (the 38 tokens),
+# js_xy (the page's map coordinates), selected (the letter picked above), model
+tok_emb = W["wte.weight"]                   # (38, 64): one row of 64 numbers per token
+ids = list(range(9, len(vocab)))            # the 29 characters ("." and the 8 emoji left out)
+E = tok_emb[ids].astype(np.float64)
+
+X = E - E.mean(axis=0)                      # centre: subtract the average arrow
+C = X.T @ X / len(X)                        # (64, 64) covariance
+lam, vecs = np.linalg.eigh(C)               # eigenvalues, smallest first
+lam, vecs = lam[::-1], vecs[:, ::-1]        # largest first
+xy = X @ vecs[:, :2]                        # (29, 2): the map
+for k in range(2):                          # the page's sign rule: the letter farthest out is positive
+    if xy[np.abs(xy[:, k]).argmax(), k] < 0:
+        xy[:, k] *= -1
+
+print(f"model: {model}")
+print(f"axis 1 holds {100 * lam[0] / lam.sum():.1f}% of the spread, axis 2 {100 * lam[1] / lam.sum():.1f}%")
+print(f"largest difference from the page's map: {np.abs(xy - np.array(js_xy)).max():.1e}")
+
+U = E / np.linalg.norm(E, axis=1, keepdims=True)
+cos = U @ U.T                               # cosine similarity of every pair of letters
+np.fill_diagonal(cos, -np.inf)              # a letter is not its own neighbour
+for c in "aeiou -q" + selected:
+    i = ids.index(vocab.index(c))
+    near = np.argsort(-cos[i])[:4]
+    print(repr(c), "closest:", "  ".join(f"{vocab[ids[j]]!r} {cos[i, j]:.2f}" for j in near))
+
+far = ids[np.linalg.norm(X, axis=1).argmax()]   # farthest from the average, in all 64 numbers
+print(f"farthest from the middle: {vocab[far]!r}")
+show("map coordinates", xy.T, rows=["axis 1", "axis 2"], cols=[vocab[i] for i in ids])
+export = {"select": vocab[far]}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. Nobody told the model what a vowel is, yet <strong>all five vowels land on the left of the map</strong>, and j, z and q on the right, with q the farthest out of all. That fits: q is the rarest letter in the training names, and there it's followed by "u" 156 times out of 157, so it has a job no other letter shares. Tap a vowel: its closest letters, measured with all 64 numbers, are mostly other vowels. And the space and the hyphen are each other's closest letter, which makes sense, since both separate the words of a name. I trained the model four times from different random starts (the one above, a PyTorch version, and two more runs of this page's trainer), and all of this held every time.</p>
+
+<p>One warning: the map is a shadow. Its two axes hold only about a fifth of the spread (the labels say how much), so two letters that look close on the map can still be far apart in the other 62 directions. That's why the closest letters are measured with all 64 numbers. Big models do the same with tens of thousands of tokens and thousands of numbers per token, and the same thing happens there: tokens used in similar places end up pointing in similar directions.</p>
+
+<p>But an embedding is the same arrow for every "r", whether it's in a frog or an oak. There's a second table, <code>wpe.weight</code>, with one row for each of the 26 positions, and the model adds the position's row to the token's row, so it knows where each letter sits. Still, to know <em>what</em> it's making, a letter has to look at the letters before it. That's the next idea, and the most important one.</p>
+
+<h2 id="looking-back-attention">Looking back: attention</h2>
+
+<p>Here's the trick that makes a GPT a GPT. At every position, the model asks a question of all the tokens before it and decides how much to listen to each one. From its arrow of 64 numbers, each token makes three short arrows of 16: a <strong>query</strong> ("what am I looking for?"), a <strong>key</strong> ("what do I have?") and a <strong>value</strong> ("what I pass on"). A letter's query is compared with the key of every earlier token by a dot product (multiply the matching numbers and add them up), and a big result means a good match. A softmax turns those scores into weights that add up to 100%, and the letter takes that mix of the values. A letter only ever looks back: when the model is writing, what comes next doesn't exist yet.</p>
+
+<p>Our model does this with 4 <strong>heads</strong> side by side, each with its own query, key and value, so each can look for something different. And it does it twice, in 2 <strong>layers</strong>, the second one looking at what the first one gathered. That's 8 attention maps for every name.</p>
+
+<figure class="demo wide" id="attention">
+  <div class="demo-label">The attention explorer · who looks at whom</div>
+  <div class="btns" id="at-types" role="group" aria-label="type"></div>
+  <input type="text" class="tkin" id="at-in" value="slender bush frog" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="a name to look inside">
+  <div class="tkmsg" id="at-msg" aria-live="polite"></div>
+  <div class="btns"><span id="at-layers" role="group" aria-label="layer"></span><span id="at-headbtns" role="group" aria-label="head"></span></div>
+  <div class="atrow" id="at-row" role="group" aria-label="the name, one token per button: pick the letter that looks back"></div>
+  <div class="readout small" id="at-out" aria-live="polite"></div>
+  <div class="atheads" id="at-heads" role="group" aria-label="the 8 attention maps: pick one"></div>
+  <div class="btns"><button type="button" id="at-reset">reset</button><span id="at-model" hidden></span></div>
+  <figcaption>Hover or tap a letter of the name. The tokens before it turn red by how much it looks at them, with the share under each; the tokens after it are greyed out, since it can't see them. Pick a <strong>layer</strong> and a <strong>head</strong>, or tap one of the 8 small maps: in each, a row is a letter looking back and a column is a token it looks at. Type your own name, or pick another emoji.</figcaption>
+  <div class="try" data-challenge="attention"></div>
+  <details class="panel" data-mat="attention">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="attention">
+    <summary>∑ Math</summary>
+    <p>Take the letter at position \(i\) and one head. Write \(h_j\) for token \(j\)'s 64 numbers as this layer reads them (after layer norm, which rescales each arrow to a standard size; more on it in the next section). The head's query and key matrices \(W_Q\), \(W_K\) are its 16 columns of <code>attn.c_attn.weight</code>, with their biases:</p>
+    $$q_i = h_i W_Q + b_Q \qquad k_j = h_j W_K + b_K$$
+    <p>The score of every earlier token \(j \le i\) is a dot product, divided by \(\sqrt{16} = 4\) so the scores don't grow just because the arrows have more numbers. The softmax turns scores into weights \(a_{ij}\) that add up to 1:</p>
+    $$s_{ij} = \frac{q_i \cdot k_j}{\sqrt{16}} \qquad a_{ij} = \frac{e^{\,s_{ij}}}{\sum_{j' \le i} e^{\,s_{ij'}}}$$
+    <p>Subtracting the largest score \(m\) before taking \(e^{s}\) doesn't change the weights; it only keeps the numbers small. The head then passes on \(\sum_j a_{ij} v_j\), its mix of the values. Right now, for the selected letter:</p>
+    <div class="texlive" id="at-tex"></div>
+    <div class="texlive" id="at-tex2"></div>
+  </details>
+  <details class="panel py" data-py="attention">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab, cfg, model,
+# name + type_idx (the demo's name), layer + head (the demo's choice, counted from 0),
+# js_att (the page's attention map for that layer and head)
+tok_emb, pos_emb = W["wte.weight"], W["wpe.weight"]
+d, H = cfg["d"], cfg["H"]
+hs = d // H                                      # 16 numbers per head
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name]   # the emoji, then the letters
+labels = [vocab[i] for i in ids]
+n = len(ids)
+causal = np.tril(np.ones((n, n), dtype=bool))    # look back, never ahead
+
+def attention(q, k):                             # one head: (n, 16) and (n, 16) -> (n, n)
+    scores = q @ k.T / np.sqrt(hs)
+    return softmax(np.where(causal, scores, -np.inf))
+
+x = tok_emb[ids] + pos_emb[:n]                   # token arrow + position arrow
+for l in range(layer + 1):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    heads = [slice(i * hs, (i + 1) * hs) for i in range(H)]
+    if l == layer:
+        att = attention(q[:, heads[head]], k[:, heads[head]])
+        break
+    y = np.concatenate([attention(q[:, s], k[:, s]) @ v[:, s] for s in heads], axis=1)
+    x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+
+print(f"model: {model}")
+print(f"{labels[0]} {name}: layer {layer + 1}, head {head + 1}")
+print(f"largest difference from the page's map: {np.abs(att - np.array(js_att)).max():.1e}")
+
+# the letter (from position 3 on) that looks at the emoji the most; the first letters
+# have only a few tokens to choose from, so they look at the emoji almost by default
+i = min(3, n - 1) + att[min(3, n - 1):, 0].argmax()
+print(f"{labels[i]!r} at position {i} puts {100 * att[i, 0]:.0f}% of its attention on {labels[0]}")
+show(f"layer {layer + 1}, head {head + 1}", att, rows=labels, cols=labels)
+export = {"layer": layer, "head": head, "query": int(i), "key": 0}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. Does the 🐸 still steer, a dozen letters later? The demo starts on the "g" of "frog": look at the small maps of layer 1. To check that it isn't a fluke of one name, I measured it over 20 frog names from the validation set. In the pretrained model, head 3 of layer 1 puts on average <strong>55%</strong> of the attention of "f", "r", "o" and "g" on the 🐸, and head 1 puts 31%. Spread evenly over everything before them, each token would get 6%. In layer 2, no head goes above 7%. And it isn't only "frog": in the same names, the other letters from the fifth token on give that head's 🐸 40% too, where an even spread would give them 11%. <strong>Every letter can read the prompt directly, however far back it is</strong>, and that's how the emoji keeps steering until the name ends.</p>
+
+<p>Which head does the job depends on the random start. The other three models from the embedding section, each trained from different random numbers, agree on the shape: each time, one head of layer 1 put between 38% and 62% of the letters' attention on the 🐸, and in layer 2 no head went above 7%. <span class="when-gpu">Your own model from the nursery below starts from the same random numbers as mine, so it should look much like the pretrained one. Does it? Train it, then switch the <strong>model</strong> chip here and look.</span><span class="when-nogpu">A model trained in the nursery below starts from the same random numbers as mine, so it should look much like the pretrained one. Checking that needs WebGPU, which your browser doesn't have.</span> A chatbot uses this very trick at a much larger scale: the last word of a long answer can still look straight back at your question, thousands of tokens earlier. Attention gathers; what the model does with what it gathered comes next.</p>
+
+<h2 id="thinking-about-what-it-saw-the-block">Thinking about what it saw: the block</h2>
+
+<p>Attention lets each letter gather what it needs from the tokens before it. Now each letter has to do something with what it gathered. That happens in a <strong>block</strong>, and a block has only two steps: attention, then a small neural network called the <strong>MLP</strong> (a multi-layer perceptron, the same stack of weighted sums from <a href="../neural.network/">the neural network article</a>). Our model has two blocks, one on top of the other: those are its 2 layers.</p>
+
+<p>Each letter keeps its own arrow of 64 numbers all the way through. Think of it as a stream running down the page: the token's row of <code>wte.weight</code> plus its position's row of <code>wpe.weight</code> go in at the top, and every step reads the stream, works something out, and <strong>adds</strong> its answer back in. Nothing ever replaces the stream; it only gets added to. That's why it's called the <strong>residual stream</strong>.</p>
+
+<p>Before each step there's one more small move, <strong>layer norm</strong>. The stream's arrow can be long or short, and a step works better when its input always has the same size. So layer norm takes the 64 numbers, subtracts their average, and divides by their spread (the standard deviation). Whatever came in, out comes an arrow with average 0, spread 1 and size \(\sqrt{64} = 8\). Then it multiplies each number by a learned gain and adds a learned bias (<code>ln_1.weight</code> and <code>ln_1.bias</code> before attention, <code>ln_2</code> before the MLP), so the model can still stretch the directions it cares about.</p>
+
+<figure class="demo" id="block">
+  <div class="demo-label">One block · the residual stream of one letter</div>
+  <div class="btns" id="bk-types" role="group" aria-label="type"></div>
+  <input type="text" class="tkin" id="bk-in" value="slender bush frog" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="a name to follow through the block">
+  <div class="tkmsg" id="bk-msg" aria-live="polite"></div>
+  <div class="atrow" id="bk-row" role="group" aria-label="the name, one token per button: pick the letter to follow"></div>
+  <div class="bkwrap">
+    <svg id="bk-svg" role="group" aria-label="One block: the residual stream runs down the left. Layer norm and attention branch off and add back in, then layer norm and the MLP. Each step is a button; arrow keys move between them."></svg>
+    <div class="bkside">
+      <div class="btns"><span id="bk-layers" role="group" aria-label="layer"></span><button type="button" class="primary" id="bk-play">▶ play</button></div>
+      <div class="readout small" id="bk-out" aria-live="polite"></div>
+      <div class="bklab small">the 64 numbers at this step (red positive, teal negative)</div>
+      <div class="emstrip" id="bk-strip" aria-hidden="true"></div>
+      <div class="bklab small">the stream's size at this letter, after each step of the whole model</div>
+      <div class="bkstream" id="bk-stream" role="group" aria-label="the stream's size after each step"></div>
+    </div>
+  </div>
+  <div class="btns"><button type="button" id="bk-reset">reset</button><span id="bk-model" hidden></span></div>
+  <figcaption>Press <strong>▶ play</strong> to send the letter through both blocks, or tap any step of the diagram. The red numbers are sizes: of the stream at each <strong>+</strong>, and of what each branch hands back. Tap another letter of the name to follow it instead.</figcaption>
+  <details class="panel" data-mat="block">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="block">
+    <summary>∑ Math</summary>
+    <p>Write \(x\) for the letter's 64 numbers as they enter the block. Layer norm uses their mean \(\mu\) and variance \(\sigma^2\), with a tiny \(\epsilon = 10^{-5}\) so it never divides by zero, then the learned gain \(\gamma\) and bias \(\beta\):</p>
+    $$\mu = \frac{1}{64}\sum_j x_j \qquad \sigma^2 = \frac{1}{64}\sum_j (x_j-\mu)^2 \qquad z_j = \frac{x_j-\mu}{\sqrt{\sigma^2+\epsilon}} \qquad \text{LN}(x)_j = \gamma_j z_j + \beta_j$$
+    <p>The size of \(z\) is \(\sqrt{64\,\sigma^2/(\sigma^2+\epsilon)}\), a hair under 8 for any arrow. The block is two adds. The MLP turns 64 numbers into 256 with <code>mlp.c_fc</code>, squashes them with GELU, and turns them back into 64 with <code>mlp.c_proj</code>; it sees only this letter's own arrow:</p>
+    $$x' = x + \text{Attn}(\text{LN}_1(x)) \qquad x'' = x' + \text{MLP}(\text{LN}_2(x')) \qquad \text{MLP}(h) = \text{GELU}(h\,W_{fc} + b_{fc})\,W_{proj} + b_{proj}$$
+    <p>Right now, for the selected letter and layer:</p>
+    <div class="texlive" id="bk-tex"></div>
+    <div class="texlive" id="bk-tex2"></div>
+  </details>
+  <details class="panel py" data-py="block">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab, cfg, model,
+# name + type_idx (the demo's name), pos (the letter followed, counted from 0),
+# js_norms (the page's stream sizes at that letter)
+tok_emb, pos_emb = W["wte.weight"], W["wpe.weight"]
+d, H, L = cfg["d"], cfg["H"], cfg["L"]
+hs = d // H
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name]
+n = len(ids)
+causal = np.tril(np.ones((n, n), dtype=bool))
+
+x = tok_emb[ids] + pos_emb[:n]                  # the stream: one arrow per token
+sizes, jumps = [np.linalg.norm(x[pos])], []
+for l in range(L):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    y = np.zeros_like(x)
+    for i in range(H):
+        s = slice(i * hs, (i + 1) * hs)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)) @ v[:, s]
+    a = y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    x = x + a                                   # add, never replace
+    sizes.append(np.linalg.norm(x[pos])); jumps.append((l, 3, sizes[-1] - sizes[-2]))
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    m = gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+    x = x + m
+    sizes.append(np.linalg.norm(x[pos])); jumps.append((l, 6, sizes[-1] - sizes[-2]))
+
+print(f"model: {model}")
+print(f"{vocab[ids[0]]} {name}, following {vocab[ids[pos]]!r} at position {pos}")
+print("stream sizes:", "  ".join(f"{s:.2f}" for s in sizes))
+print(f"largest difference from the page: {np.abs(np.array(sizes) - np.array(js_norms)).max():.1e}")
+z = (x[pos] - x[pos].mean()) / np.sqrt(x[pos].var() + 1e-5)
+print(f"layer norm of the final arrow: mean {z.mean():.1e}, size {np.linalg.norm(z):.4f}")
+layer, step, grow = max(jumps, key=lambda j: j[2])
+print(f"biggest growth: layer {layer + 1}, the {'attention' if step == 3 else 'MLP'} add (+{grow:.2f})")
+export = {"layer": int(layer), "step": int(step)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. Follow the "g" of 🐸 slender bush frog in the pretrained model. It enters with size 1.42. Attention in layer 1 adds a little (2.24), then <strong>the first MLP hands back an arrow of 9.89 and the stream jumps to 10.33</strong>. That isn't one odd letter: averaged over all 17,420 positions of the validation names, the size goes 1.5 → 2.6 → 10.6 → 11.2 → 12.2, and layer 1's MLP does most of the growing. Now look at layer 2's attention. It hands back an arrow of 4.99, yet the stream only goes from 10.33 to 10.70. The new arrow mostly points sideways, so it <strong>turns the stream rather than stretching it</strong>: the size alone doesn't show everything a step does. And at every layer norm, whether 1.42 or 10.33 comes in, the arrow is rescaled to size 8 before the learned gain and bias stretch it again; the boxes show its size after them.</p>
+
+<p>That's the whole architecture of a GPT: blocks of attention and MLP, each wrapped in a layer norm and an add, stacked. GPT-2 small stacks 12 of these blocks and GPT-3 stacks 96, with longer arrows, but each one is this same block. After our second block, one last layer norm (<code>ln_f</code>) and one last table, <code>lm_head.weight</code>, turn each letter's 64 numbers into 38 scores, one for every token that could come next. Let's see how scores become a guess.</p>
+
+<h2 id="scoring-the-guess-softmax-and-the-loss">Scoring the guess: softmax and the loss</h2>
+
+<p>The 38 scores are called <strong>logits</strong>. They can be any numbers, negative or positive, so the model turns them into probabilities with a <strong>softmax</strong>: raise \(e\) to the power of each score (which makes it positive) and divide by the total (which makes them add up to 1). A bigger score means a bigger share. That's the same softmax attention uses to share out its weights; here it shares out the guess.</p>
+
+<figure class="demo wide" id="nextletter">
+  <div class="demo-label">The next-letter guess · softmax over 38 tokens</div>
+  <div class="btns" id="nl-types" role="group" aria-label="type"></div>
+  <input type="text" class="tkin" id="nl-in" value="slender bush frog" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="a name: the model guesses each of its letters from the ones before it">
+  <div class="tkmsg" id="nl-msg" aria-live="polite"></div>
+  <div class="atrow" id="nl-row" role="group" aria-label="the name, one token per button: pick the token to guess"></div>
+  <div class="nlprefix"><span class="lbl">after</span> <span id="nl-prefix"></span><span class="sa-caret">▌</span></div>
+  <div id="nl-keys" role="group" aria-label="the probability of every token that could come next: tap one to see its surprise"></div>
+  <div class="readout small" id="nl-out" aria-live="polite"></div>
+  <div class="stats"><span>validation loss · GPT (<span id="nl-kind"></span>) <b id="nl-gpt">…</b></span><span>counting pairs <b id="nl-bigram"></b></span><span>guessing blindly <b id="nl-uniform"></b></span></div>
+  <div class="btns"><button type="button" id="nl-reset">reset</button><span id="nl-model" hidden></span></div>
+  <figcaption>Tap a letter of the name: the bars show what the model expects there, from everything before it. Then tap the key you think really comes next to see the model's surprise. The number under each letter of the name is its surprise; the redder, the more it surprised the model. Type any name, or just its start.</figcaption>
+  <div class="try" data-challenge="nextletter"></div>
+  <details class="panel" data-mat="nextletter">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="nextletter">
+    <summary>∑ Math</summary>
+    <p>Write \(z_k\) for the logit of token \(k\) (the row of <code>ln_f</code>'s output times <code>lm_head.weight</code>, plus <code>lm_head.bias</code>). The softmax gives every token its probability; subtracting the largest logit \(m\) first changes nothing but keeps the numbers small:</p>
+    $$p_k = \frac{e^{\,z_k}}{\sum_{k'} e^{\,z_{k'}}} = \frac{e^{\,z_k - m}}{\sum_{k'} e^{\,z_{k'} - m}}$$
+    <p>The surprise of the token that really came next is \(-\log p\), and the loss is its average over every next token: each letter, and the end. This is the <strong>cross-entropy</strong>, exactly as for counting pairs, so the numbers can be compared:</p>
+    $$L = \frac{1}{n}\sum_{i=1}^{n} -\log p(x_{i+1} \mid x_1, \dots, x_i)$$
+    <p>The difference from counting is in the bar: \(p\) now depends on every token before, not just the last one. Right now:</p>
+    <div class="texlive" id="nl-tex"></div>
+    <div class="texlive" id="nl-tex2"></div>
+  </details>
+  <details class="panel py" data-py="nextletter">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab, cfg, model,
+# name + type_idx (the demo's name), cut (how many tokens the guess sees),
+# js_probs (the page's probabilities after them), js_loss (the page's loss for the name)
+tok_emb, pos_emb = W["wte.weight"], W["wpe.weight"]
+head_w, head_b = W["lm_head.weight"], W["lm_head.bias"]
+d, H, L = cfg["d"], cfg["H"], cfg["L"]
+hs = d // H
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name]   # the model reads these
+targets = ids[1:] + [0]                          # and guesses these: each next token, then the end
+n = len(ids)
+causal = np.tril(np.ones((n, n), dtype=bool))
+
+x = tok_emb[ids] + pos_emb[:n]
+for l in range(L):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    y = np.zeros_like(x)
+    for i in range(H):
+        s = slice(i * hs, (i + 1) * hs)
+        y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)) @ v[:, s]
+    x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+logits = layer_norm(x, W["ln_f.weight"], W["ln_f.bias"]) @ head_w + head_b
+probs = softmax(logits)                          # (n, 38): one guess per position
+
+surprise = -np.log(probs[np.arange(n), targets])
+print(f"model: {model}")
+print(f"after {vocab[ids[0]]} {name[:cut - 1]!r}: top guesses",
+      ", ".join(f"{vocab[t]!r} {100 * probs[cut - 1, t]:.0f}%" for t in np.argsort(-probs[cut - 1])[:3]))
+print(f"largest difference from the page's bar: {np.abs(probs[cut - 1] - np.array(js_probs)).max():.1e}")
+print(f"loss of the name {surprise.mean():.6f}   page (JS) {js_loss:.6f}")
+worst = int(surprise.argmax())
+print(f"most surprising: {vocab[targets[worst]] if targets[worst] else 'the end'!r} after {name[:worst]!r}, -log p = {surprise[worst]:.2f}")
+show("surprise of each real next token", surprise, rows=[vocab[t] if t else "(end)" for t in targets])
+export = {"cut": worst + 1}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. After "🐸 slender bush ", the pretrained model gives "f" <strong>92%</strong>: it knows it's writing a frog, so the surprise of the real "f" is only 0.08. The very first letter is a different story. Frogs start with almost anything, so the real "s" got just 12%, a surprise of 2.15. And after "slender " the model bet on "r" (19%) ahead of the real "b" (10%, surprise 2.29). Averaged over every letter and the end, this name's loss is 0.58.</p>
+
+<p>Now score the whole validation set the same way we scored counting pairs: the surprise of every next token, letters and ends, in all 999 held-out names. The pretrained GPT gets <strong>1.45</strong>, against <strong>2.59</strong> for counting pairs and 3.64 for guessing blindly. Same names, same tokens, same definition (the cross-entropy from <a href="../neural.network/#loss">the neural network article</a>): the only difference is that each guess can look back at the whole name, emoji included, instead of at one token. <span class="when-gpu">The demo works out this number live for whichever model is active, so once you've trained your own, it shows yours.</span><span class="when-nogpu">The demo works out this number live, for the model the page uses.</span></p>
+
+<p>The 1.45 belongs to weights I trained. Training is nothing more than the search for weights that make this number small, by nudging all of them, again and again, in the direction that lowers it.</p>
+
+<h2 id="training-your-gpua-gpu-does-the-arithmetic">Training: <span class="when-gpu">your GPU</span><span class="when-nogpu">a GPU</span> does the arithmetic</h2>
+
+<p>Time to raise one. The model below starts with random weights, so its first names are random letters of random lengths. <span class="when-gpu">Press <strong>Train</strong>, and your graphics card runs 4,000 training steps.</span><span class="when-nogpu replay">Training needs WebGPU, which your browser doesn't have, so the grid below replays a run of this exact code on an M1 GPU: 4,000 training steps.</span><span class="when-noreplay">Training needs WebGPU, which your browser doesn't have, and the recorded run couldn't load, so the grid below only shows the untrained model's first guesses. A full run is 4,000 training steps.</span> Each step shows the model 32 real names, measures its surprise at every real next letter, and nudges all 106,662 weights a little downhill (the same gradient descent and backpropagation as in <a href="../neural.network/">the neural network article</a>). Every 100 steps, the page copies the weights back from the GPU, asks the model for five fresh names of each type, and adds a row to the grid.</p>
+
+<p>The bar under each emoji is a style check. A simple letter-pattern check guesses which type each name looks like, and the bar shows how many of the five names it thinks belong to their emoji.</p>
+
+<figure class="demo wide xwide" id="nursery">
+  <div class="demo-label"><span class="when-gpu">The nursery · a real GPT training on your GPU</span><span class="when-nogpu replay">The nursery · a recorded run of a real GPT training</span><span class="when-noreplay">The nursery · training needs WebGPU</span></div>
+  <div class="ntop">
+    <div class="nctl">
+      <div class="btns">
+        <button class="primary" id="nu-train" type="button">Train</button>
+        <button id="nu-reset" type="button">Reset</button>
+        <span class="lbl">speed</span>
+        <span><button class="chip on" data-pace="watch" type="button">🐢 watch</button><button class="chip" data-pace="full" type="button">⚡ full</button></span>
+        <span id="nu-model" hidden></span>
+      </div>
+      <div class="nstatus" id="nu-status" aria-live="polite"></div>
+      <div class="nnotice" id="nu-notice" hidden></div>
+      <div class="nscrub">
+        <span class="lbl">timeline</span>
+        <input type="range" id="nu-scrub" name="timeline" min="0" max="0" value="0" step="1" disabled aria-label="timeline: pick a checkpoint">
+        <button class="chip" id="nu-live" type="button" title="back to the last checkpoint" aria-label="back to the last checkpoint" disabled>↺</button>
+        <output id="nu-scrubout"></output>
+      </div>
+    </div>
+    <div class="nlosswrap">
+      <canvas id="nu-loss" aria-label="Loss curve: training loss (dark) and validation loss (red) against training steps"></canvas>
+      <div class="legend"><span><span class="dot fg"></span>train (batches)</span><span><span class="dot red"></span>validation (999 held-out names)</span></div>
+    </div>
+  </div>
+  <div class="nstrip" id="nu-strip" hidden></div>
+  <div class="ngridwrap" id="nu-gridwrap" tabindex="0" aria-label="Names generated every 100 steps, one column per type">
+    <div class="ngrid" id="nu-grid"></div>
+  </div>
+  <div class="ndetail" id="nu-detail" aria-live="off"></div>
+  <div class="sharebox" id="nu-share" hidden></div>
+  <figcaption><span class="when-noreplay">Training needs WebGPU, and the recorded run couldn't load, so this shows the untrained model's first guesses: random letters.</span><span class="when-nogpu replay">Watch the recorded rows go from gibberish to names, and press <strong>Replay</strong> to see it again (<strong>⚡ full</strong> plays it faster). When it's done, drag the <strong>timeline</strong> (or click a row) to replay the model's childhood, and look for the <strong>New!</strong> badges: names that aren't in Wikidata's list of real names for their type. Those lists are big but not complete, so a <strong>New!</strong> name is very likely, not certainly, an invention.</span><span class="when-gpu">Press <strong>Train</strong> and watch the rows go from gibberish to names. Switch to <strong>⚡ full</strong> if you're impatient: the arithmetic is exactly the same, it just stops waiting between batches of steps. When it's done, drag the <strong>timeline</strong> (or click a row) to replay the model's childhood, and look for the <strong>New!</strong> badges: names that aren't in Wikidata's list of real names for their type. Those lists are big but not complete, so a <strong>New!</strong> name is very likely, not certainly, an invention. When the run is done, click a <strong>New!</strong> name in the cards to get a link to it.</span></figcaption>
+  <details class="panel" data-mat="nursery">
+    <summary>▦ Numbers</summary>
+    <p class="small">The training state, updated while this drawer is open. The gradient norm ‖g‖ of each tensor is from the last step's batch, read back from the GPU at each checkpoint; ‖w‖ is the size of the weights themselves. Tensor names are GPT-2's.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="nursery">
+    <summary>∑ Math</summary>
+    <p>Each step, the GPU computes the gradient \(g\) of the loss for every weight \(w\) (backpropagation), then updates every weight with <strong>AdamW</strong>. It keeps two running averages per weight: \(m\), the recent direction, and \(v\), the recent size of the gradient:</p>
+    $$m \leftarrow \beta_1 m + (1-\beta_1)\,g \qquad v \leftarrow \beta_2 v + (1-\beta_2)\,g^2$$
+    $$w \leftarrow w\,(1 - \eta_t\lambda) \;-\; \eta_t\,\frac{m / (1-\beta_1^{\,t})}{\sqrt{v / (1-\beta_2^{\,t})} + \epsilon}$$
+    <p>Dividing by \(\sqrt{v}\) gives every weight a step of roughly the same size \(\eta_t\), whether its gradient is tiny or huge. The \(1-\beta^t\) terms undo the averages' start at zero, and \((1-\eta_t\lambda)\) is the weight decay, a gentle pull toward zero. Here \(\beta_1 = 0.9\), \(\beta_2 = 0.999\), \(\lambda = 0.01\), \(\epsilon = 10^{-8}\). The learning rate \(\eta_t\) climbs from 0 to 0.003 over the first 100 steps, then follows a cosine down to 0.0003 at step 4,000:</p>
+    $$\eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\left(1 + \cos\frac{\pi\,(t - 100)}{4000 - 100}\right)$$
+    <p>Right now:</p>
+    <div class="texlive" id="nu-tex"></div>
+  </details>
+  <details class="panel py" data-py="nursery">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab, cfg,
+# name + type_idx (one 🐸 name), cpu_loss (the page's JS loss for it), model
+tok_emb = W["wte.weight"]        # (V, d): one row per token
+pos_emb = W["wpe.weight"]        # (T, d): one row per position
+head_w, head_b = W["lm_head.weight"], W["lm_head.bias"]
+d, H, L = cfg["d"], cfg["H"], cfg["L"]
+hs = d // H                      # 16 numbers per attention head
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+ids = [1 + type_idx] + [stoi[c] for c in name] + [0]   # emoji, letters, end
+inp, targets = ids[:-1], ids[1:]
+n = len(inp)
+
+x = tok_emb[inp] + pos_emb[:n]                  # (n, d)
+causal = np.tril(np.ones((n, n), dtype=bool))   # look back, never ahead
+for l in range(L):
+    p = f"h.{l}."
+    h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+    q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+    y = np.zeros_like(x)
+    for i in range(H):
+        s = slice(i * hs, (i + 1) * hs)
+        att = np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)
+        y[:, s] = softmax(att) @ v[:, s]
+    x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+    h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+    x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+x = layer_norm(x, W["ln_f.weight"], W["ln_f.bias"])
+probs = softmax(x @ head_w + head_b)            # (n, V): next-token probabilities
+
+surprise = -np.log(probs[np.arange(n), targets])   # -log p of each real next token
+loss = surprise.mean()
+print(f"model: {model}")
+print(f"name:  {vocab[1 + type_idx]} {name}")
+print(f"NumPy loss {loss:.6f}   page (JS) loss {cpu_loss:.6f}   difference {abs(loss - cpu_loss):.1e}")
+show("surprise per next token", surprise, rows=[vocab[t] if t else "(end)" for t in targets])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. Step 0 is random letters, often 20 or more of them. After only 100 steps the model already writes short made-up words separated by spaces, but it still mixes up the types (in my run, a 🐍 name ended in "frake"). The 🐸 column is the quick learner: in my run most frog names ended in "frog" by step 300, while snakes and grasses needed a few hundred steps more to sound like themselves. Then look at the end of the loss curve. The dark training loss keeps falling, while the red validation loss, measured on 999 names the model never trains on, falls more slowly and stays above it. <strong>The model is getting better at the names it has seen than at names in general.</strong> Keep that gap in mind; we'll come back to it.</p>
+
+<p><span class="when-gpu">Your laptop just did</span><span class="when-nogpu">A GPU running this code does</span> what the big labs do, at a smaller scale: the same loop of guess, measure the surprise, nudge every weight, repeated thousands of times. A large language model runs this loop with billions of weights instead of 106,662, on trillions of tokens instead of about 9,000 names, across thousands of GPUs instead of one.</p>
+
+<h2 id="steering-it-prompts-and-temperature">Steering it: prompts and temperature</h2>
+
+<p>You've now seen every piece, so let's write with it. Generating is the loop from the first picture: put the emoji in, take the bar of probabilities for the next token, draw one token at random in proportion to its bar, stick it on the end, and repeat until the model draws "the end" (or the name reaches 25 letters, all the model can hold). The emoji tokens are switched off while drawing, so one can never turn up in the middle of a name. Two knobs steer the result.</p>
+
+<p>The first is the <strong>prompt</strong>, the emoji. It's just the first token, but as the attention section showed, every later letter can look back at it. The second is the <strong>temperature</strong>. Before the softmax, every logit is divided by it. Below 1, the gaps between the scores grow, so the favourites take even more of the bar and the model plays safe. Above 1, the gaps shrink, the bar flattens, and unlikely letters get a real chance. The nursery's names are drawn at 0.8.</p>
+
+<figure class="demo wide" id="sampler">
+  <div class="demo-label">The sampler · prompts and temperature</div>
+  <div class="btns" id="sa-types" role="group" aria-label="prompt"></div>
+  <label class="sl satemp"><span>temperature</span><input type="range" min="0.1" max="2" step="0.1" value="0.8" id="sa-temp" aria-label="temperature"><output id="sa-tout">0.8</output></label>
+  <div class="btns"><button type="button" class="primary" id="sa-generate">Generate</button><button type="button" class="chip" id="sa-default">Default 0.8</button><button type="button" id="sa-reset">reset</button><span id="sa-model" hidden></span></div>
+  <ul class="salist" id="sa-list" aria-live="polite"></ul>
+  <div class="small" id="sa-stat"></div>
+  <div class="sabe">
+    <div class="sabe-h">Be the sampler</div>
+    <div class="sabe-t" id="sa-be" aria-live="polite"></div>
+    <div id="sa-keys" role="group" aria-label="the next token's probabilities at this temperature: tap one to write it"></div>
+    <div class="tkmsg" id="sa-bemsg" aria-live="polite"></div>
+    <div class="btns"><button type="button" id="sa-pick">let the model pick</button><button type="button" id="sa-undo">undo</button><button type="button" id="sa-clear">clear</button></div>
+  </div>
+  <figcaption>Pick an emoji and press <strong>Generate</strong> for five names. Drag the <strong>temperature</strong> to 0.3, generate, then try 1.6. Below, <strong>be the sampler</strong>: tap any key to write that letter yourself, or press <strong>let the model pick</strong> to draw one the way <strong>Generate</strong> does. The bars follow the temperature too. A <strong>New!</strong> badge means the name isn't in Wikidata's list for its type.</figcaption>
+  <div class="try" data-challenge="sampler"></div>
+  <details class="panel" data-mat="sampler">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="sampler">
+    <summary>∑ Math</summary>
+    <p>With temperature \(\tau\), token \(k\) gets</p>
+    $$p_k = \frac{e^{\,z_k/\tau}}{\sum_{k'} e^{\,z_{k'}/\tau}}$$
+    <p>where the sum leaves out the 8 emoji. At \(\tau = 1\) this is the plain softmax the loss uses. As \(\tau \to 0\), all the probability goes to the largest logit; as \(\tau\) grows, every token heads toward the same share. The <strong>entropy</strong> \(-\sum_k p_k \log p_k\) measures how spread out the bar is (0 for a sure thing, \(\log 30 = 3.40\) for 30 equal keys). Drawing a token: take a uniform random \(u\) between 0 and 1 and walk the keys, subtracting each \(p_k\), until \(u\) drops below 0. Right now, for the bar in <strong>be the sampler</strong>:</p>
+    <div class="texlive" id="sa-tex"></div>
+  </details>
+  <details class="panel py" data-py="sampler">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the model's weights, by GPT-2 tensor name), vocab, cfg, model, n_types (8: the emoji
+# are tokens 1..8), type_idx (the emoji picked), temp (the slider), prefix (the letters in "be the sampler"),
+# js_probs (the page's bar for them, or None when the name is finished)
+tok_emb, pos_emb = W["wte.weight"], W["wpe.weight"]
+d, H, L, T = cfg["d"], cfg["H"], cfg["L"], cfg["T"]
+hs = d // H
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def next_probs(ids, temp):                       # the full forward pass, last position only
+    n = len(ids)
+    causal = np.tril(np.ones((n, n), dtype=bool))
+    x = tok_emb[ids] + pos_emb[:n]
+    for l in range(L):
+        p = f"h.{l}."
+        h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+        q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+        y = np.zeros_like(x)
+        for i in range(H):
+            s = slice(i * hs, (i + 1) * hs)
+            y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)) @ v[:, s]
+        x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+        h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+        x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+    z = (layer_norm(x[-1], W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]).astype(np.float64) / temp
+    z[1:1 + n_types] = -np.inf                   # never an emoji inside a name
+    return softmax(z)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+start = [1 + type_idx]
+print(f"model: {model}, temperature {temp:.1f}")
+if js_probs is not None:
+    p = next_probs(start + [stoi[c] for c in prefix], temp)
+    print(f"after {vocab[start[0]]} {prefix!r}: largest difference from the page's bar {np.abs(p - np.array(js_probs)).max():.1e}")
+
+rng = np.random.default_rng(0)
+names = []
+for _ in range(5):
+    ids = list(start)
+    while len(ids) < T:                          # at most 25 letters after the emoji
+        nxt = rng.choice(len(vocab), p=next_probs(ids, temp))
+        if nxt == 0:                             # the end
+            break
+        ids.append(nxt)
+    names.append("".join(vocab[i] for i in ids[1:]))
+    print(vocab[start[0]], names[-1])
+export = {"names": names}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. I generated 40 names with the pretrained model at temperature 0.3 and 40 more at 1.6, five per emoji, with the same random numbers both times, and counted. At 0.3 the model plays it safe. 89% of the words in its names are words from real names, a letter-pattern check matches every one of the 40 to its emoji, and 5 of them are real names. It also leans on the same few safe words: the 🌳 names were "chinese willow" (twice), "chinese oak", "bare-leaved willow" and "swamp willow". At 1.6 none of the 40 are real, only 21% of the words are words from real names, and the letter-pattern check matches just 55% to their emoji. The 🐕 names include "darteybianstasss". The default, 0.8, sits in between (54% real words, 85% matched), which is why the nursery uses it: new names that still sound right. Other random numbers give the same picture.</p>
+
+<p>When you play the sampler yourself, you're doing exactly what <strong>Generate</strong> does, with your own taste in place of the random draw. Chatbots have this same temperature knob: low for answers that should be predictable, higher for brainstorming. But look at the badges. At low temperature the model writes some <strong>real</strong> names, ones that are in Wikidata's list. Did it learn that they sound right, or did it just memorise the list it trained on? That's the next question.</p>
+<h2 id="learning-by-heart-overfitting">Learning by heart: overfitting</h2>
+
+<p>Those real names raise a fair worry. Maybe the model didn't learn what a frog name sounds like at all, and simply memorised its list. The nursery's loss curve already hinted at it: by the end, the dark training loss sits below the red validation loss. Let's push that to the extreme. Give the same model only <strong>50 names per type</strong>, 400 in all instead of about 9,000, and train it for 1,500 steps. With 32 names per step, it sees each of its 400 names about 120 times.</p>
+
+<p>Watch the two curves. The dark one is the surprise on the names it trains on. The red one is the surprise on the 999 validation names, which it never trains on: the same held-out names, and the same loss, as in the nursery. The bars underneath count how many of the 40 names it writes at each checkpoint are real.</p>
+
+<figure class="demo wide" id="overfit">
+  <div class="demo-label">The overfit lab · 50 names per type, 1,500 steps</div>
+  <div class="btns">
+    <button class="primary" id="of-train" type="button">Train</button>
+    <button id="of-reset" type="button">Reset</button>
+    <span class="lbl">speed</span>
+    <span><button class="chip on" data-pace="watch" type="button">🐢 watch</button><button class="chip" data-pace="full" type="button">⚡ full</button></span>
+  </div>
+  <div class="nstatus" id="of-status" aria-live="polite"></div>
+  <div class="nnotice" id="of-notice" hidden></div>
+  <div class="lablosswrap">
+    <canvas id="of-cv" aria-label="Loss curves of the 50-names-per-type run: training loss (dark) and validation loss (red) against steps, with bars below counting real names per checkpoint"></canvas>
+    <div class="legend"><span><span class="dot fg"></span>train (its 400 names)</span><span><span class="dot red"></span>validation (999 held-out names)</span><span><span class="dot bars"></span>real names of 40</span></div>
+  </div>
+  <div class="ndetail" id="of-names" aria-live="off"></div>
+  <figcaption><span class="when-gpu">Press <strong>Train</strong></span><span class="when-nogpu replay">Press <strong>Replay</strong> to play the recorded run</span><span class="when-noreplay">Training needs WebGPU and the recorded run couldn't load, so nothing plays here: with WebGPU you'd press <strong>Train</strong></span> and watch the red curve. Which way does it go? The cards show the latest checkpoint's five names per type; a <strong>real</strong> badge means the name is in Wikidata's list (hover it to see whether it was one of the 50 this model trained on). <span class="when-gpu">This run never replaces your model: the rest of the page keeps using the one it had.</span><span class="when-nogpu">This run never replaces the model the rest of the page uses.</span></figcaption>
+  <div class="try" data-challenge="overfit"></div>
+  <details class="panel" data-mat="overfit">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="overfit">
+    <summary>∑ Math</summary>
+    <p>Both curves are the same cross-entropy, the average surprise \(-\log p\) of each real next token, measured on two different sets of names:</p>
+    $$L_{\text{train}} = \frac{1}{n}\sum_{\text{its 400 names}} -\log p(\text{next} \mid \text{before}) \qquad L_{\text{val}} = \frac{1}{m}\sum_{\text{999 held-out names}} -\log p(\text{next} \mid \text{before})$$
+    <p>Training only ever lowers \(L_{\text{train}}\): the gradient comes from its own names. \(L_{\text{val}}\) is the honest score. When the gap \(L_{\text{val}} - L_{\text{train}}\) keeps growing, the model is fitting its own names at the expense of names in general. Right now:</p>
+    <div class="texlive" id="of-tex"></div>
+  </details>
+  <details class="panel py" data-py="overfit">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: steps, train_loss, val_loss (one per checkpoint so far), names (the latest checkpoint's 40),
+# train_names (the 400 it trains on), source (your run or the recorded one)
+print(f"run: {source}")
+if not steps:
+    print("Press Train (or Replay, without WebGPU) first.")
+else:
+    val = np.array(val_loss)
+    best = int(val.argmin())
+    print(f"lowest validation loss {val[best]:.2f} at step {steps[best]}, now {val[-1]:.2f} at step {steps[-1]}")
+    train = np.array([np.nan if v is None else v for v in train_loss])
+    show("gap = val - train", val - train, rows=[str(s) for s in steps])
+
+    seen = set(train_names)
+    copied = [n for n in names if n in seen]
+    print(f"{len(copied)} of {len(names)} names at step {steps[-1]} are copies of its training names:")
+    for n in copied[:8]:
+        print("   ", n)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. In my run the red curve bottoms out at step 200, at 2.50, nowhere near the 1.45 of the full run. Then it turns upward and never comes back. By step 1,500 it reaches 5.63, worse than the random weights at step 0 (3.63), while the dark training loss falls to 0.25. The bars tell the same story in names. There are no real names up to step 400. Then they flood in: from step 900 on, 34 to 38 of the 40 names are real, and 38 of 40 at the end. Every single one of them is one of its own 400 training names. Runs from seeds 2 and 3 do the same: the low point comes by step 200, the validation loss ends above 5.6, and at least 38 of the 40 final names are real.</p>
+
+<p>This is <strong>overfitting</strong>: the model has learned its 400 names by heart instead of learning what names sound like. A training loss of 0.25 is memory, not skill, and only the held-out names can tell the two apart. The full run in the nursery had about 9,000 names and stopped at 4,000 steps, while its validation loss was still edging down. That's the point of the validation split. It's also why big models need so much data: a model with billions of weights could memorise a small dataset easily, so labs feed it trillions of tokens and keep watching a held-out loss the whole time.</p>
+
+<h2 id="one-model-or-eight-sharing-what-it-learned">One model or eight: sharing what it learned</h2>
+
+<p>Our model learns all eight types at once, and the emoji tells it which one to write. Is that a good idea? Take 🌾 grasses, the smallest type (782 names). A model trained on grasses alone wouldn't have to share its weights with frogs and birds. But it would see only 704 training names instead of about 9,000, and miss everything the other types teach about names in general: where spaces go, words like "common" and "giant", hyphens. Which effect wins? <span class="when-gpu">Let's train one and see.</span><span class="when-nogpu">Here is one, trained.</span></p>
+
+<p>The 🌾-only model has the same shape (2 blocks, 64 numbers per token, 4 heads), is trained for 1,500 steps from seed 1, and has its own 31-token vocabulary: the end, 🌾 and the 29 characters. It has no use for the other 7 emoji. Both models are scored on the same 78 🌾 validation names, which neither trains on. Those 7 emoji are the only tokens the two vocabularies don't share, and they never come up as an answer. Taking them out of the 8-type model's softmax changes its loss by less than 0.001, so the two losses can be compared directly.</p>
+
+<figure class="demo wide" id="onevseight">
+  <div class="demo-label">One model or eight · 🌾 grasses</div>
+  <div class="btns">
+    <button class="primary" id="ov-train" type="button">Train 🌾 only</button>
+    <button id="ov-reset" type="button">Reset</button>
+    <span class="lbl">speed</span>
+    <span><button class="chip on" data-pace="watch" type="button">🐢 watch</button><button class="chip" data-pace="full" type="button">⚡ full</button></span>
+    <span id="ov-model" hidden></span>
+  </div>
+  <div class="nstatus" id="ov-status" aria-live="polite"></div>
+  <div class="nnotice" id="ov-notice" hidden></div>
+  <div class="lablosswrap">
+    <canvas id="ov-cv" aria-label="Loss curves of the grasses-only model (training dark, validation red), with a dashed line at the 8-type model's loss on the same grass names"></canvas>
+    <div class="legend"><span><span class="dot fg"></span>🌾 only: train (704 names)</span><span><span class="dot red"></span>🌾 only: validation (78 names)</span><span>- - 8-type model, same 78 names</span></div>
+  </div>
+  <div class="tablewrap"><table class="ovtable" id="ov-table" aria-live="polite"></table></div>
+  <div class="ndetail ovnames" id="ov-names"></div>
+  <figcaption><span class="when-gpu">Press <strong>Train 🌾 only</strong>.</span><span class="when-nogpu replay">The recorded 🌾-only run plays once it's on screen; <strong>Replay</strong> plays it again.</span><span class="when-noreplay">Training needs WebGPU and the recorded run couldn't load, so nothing plays here.</span> When it's done, the table compares the two models on the same 🌾 names: the validation loss (lower is better), how many of 200 generated names a letter-pattern check files under 🌾, and how many are <strong>New!</strong> rather than <strong>copied</strong> from the 704 🌾 training names. <span class="when-gpu">The 8-type model is the pretrained one until you train your own in the nursery; the chip switches between them.</span><span class="when-nogpu">The 8-type model is the pretrained one.</span></figcaption>
+  <details class="panel" data-mat="onevseight">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="onevseight">
+    <summary>∑ Math</summary>
+    <p>Both losses average \(-\log p\) over the same targets: every letter and the end of the 78 🌾 validation names, each read after its 🌾 token. The 8-type model spreads \(p\) over 38 tokens, the 🌾-only one over 31. To check that the 7 extra emoji don't handicap it, score the 8-type model with its softmax over the 31 shared tokens \(S\) only:</p>
+    $$p_S(k) = \frac{e^{\,z_k}}{\sum_{k' \in S} e^{\,z_{k'}}} \quad (k \in S)$$
+    <p>The style match is the share of the 200 names, drawn at temperature 0.8, that the trigram check from the nursery files under 🌾; new is the share that isn't one of the 704 🌾 training names. Both models are measured with their weights rounded to 16-bit numbers, the way the pretrained model ships. Right now:</p>
+    <div class="texlive" id="ov-tex"></div>
+  </details>
+  <details class="panel py" data-py="onevseight">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected: W (the 8-type model's weights), vocab (its 38 tokens), grass_vocab (the 🌾-only model's 31),
+# cfg, type_idx (7: the 🌾 token is 1 + 7), val_names (the 78 🌾 validation names), js_loss, model
+d, H, L = cfg["d"], cfg["H"], cfg["L"]
+hs = d // H
+
+def layer_norm(x, w, b):
+    mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def softmax(z):
+    e = np.exp(z - z.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def logits_of(ids):
+    n = len(ids)
+    causal = np.tril(np.ones((n, n), dtype=bool))
+    x = W["wte.weight"][ids] + W["wpe.weight"][:n]
+    for l in range(L):
+        p = f"h.{l}."
+        h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+        q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+        y = np.zeros_like(x)
+        for i in range(H):
+            s = slice(i * hs, (i + 1) * hs)
+            y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)) @ v[:, s]
+        x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+        h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+        x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+    return (layer_norm(x, W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]).astype(np.float64)
+
+stoi = {c: i for i, c in enumerate(vocab)}
+shared = np.array([t in set(grass_vocab) for t in vocab])   # True for 31 of the 38 tokens
+
+def surprises(name, keep):
+    ids = [1 + type_idx] + [stoi[c] for c in name]
+    targets = ids[1:] + [0]
+    z = np.where(keep, logits_of(ids), -np.inf)
+    z = z - z.max(-1, keepdims=True)
+    logp = z - np.log(np.exp(z).sum(-1, keepdims=True))
+    return -logp[np.arange(len(ids)), targets]
+
+full = np.concatenate([surprises(n, np.ones(len(vocab), bool)) for n in val_names])
+only31 = np.concatenate([surprises(n, shared) for n in val_names])
+print(f"model: {model}, {len(val_names)} 🌾 names, {full.size} next tokens")
+print(f"loss over all 38 tokens   {full.mean():.4f}   page (JS) {js_loss if js_loss is None else round(js_loss, 4)}")
+print(f"loss over the 31 shared   {only31.mean():.4f}   difference {full.mean() - only31.mean():.5f}")
+print("left out:", " ".join(t for t in vocab if t not in grass_vocab))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. I trained the 🌾-only model three times, from seeds 1, 2 and 3, and compared each with an 8-type model trained from the same seed: seed 1 is the pretrained model, and seeds 2 and 3 are two more runs of the full training. Each row scores 200 names per model.</p>
+
+<div class="tablewrap"><table class="ovseeds">
+  <tr><th>seed</th><th>🌾 only: val loss (lowest, at step)</th><th>style</th><th>new</th><th>8 types: val loss</th><th>style</th><th>new</th></tr>
+  <tr><td>1</td><td>2.18 (1.68 at 400)</td><td>94%</td><td>12%</td><td>1.46</td><td>89%</td><td>99%</td></tr>
+  <tr><td>2</td><td>2.34 (1.74 at 600)</td><td>98%</td><td>8%</td><td>1.51</td><td>86%</td><td>98%</td></tr>
+  <tr><td>3</td><td>2.33 (1.71 at 400)</td><td>97%</td><td>9%</td><td>1.49</td><td>83%</td><td>98%</td></tr>
+</table></div>
+
+<p>On the loss, the shared model wins every run, and by a lot: 1.46 to 1.51 against 2.18 to 2.34. The 🌾-only model overfits like the 50-name lab. Its validation loss bottoms out early (1.68 to 1.74, at step 400 or 600) and climbs after that, and even caught at its best moment it loses. The style check seems to say the opposite: 94 to 98% of the 🌾-only names sound like grasses, against 83 to 89% for the shared model. But look at the last column. Only 8 to 12% of the 🌾-only model's names are new. The rest are copied straight from its 704 training names, and copies score well on a style check almost automatically: the check files 97% of those 704 real grass names under 🌾. The shared model writes 98 to 99% new names. The 🌾-only model writes so few new ones (16 to 23 of 200) that they can't tell us whether its inventions sound any better.</p>
+
+<p>So for grasses, the small type I checked, <strong>one shared model beats a model of its own</strong>: it predicts unseen grass names better, and it invents instead of copying. The other seven types teach it how names are spelled in general, and the emoji only has to steer. That's the bet behind large language models too: one model trained on everything and steered by its prompt, rather than one model per task.</p>
+<!-- §13: Playground: train it on anything -->
+<h2 id="your-list-your-gptyour-list-its-own-gpt-the-playground"><span class="when-gpu">Your list, your GPT</span><span class="when-nogpu">Your list, its own GPT</span>: the playground</h2>
+
+<p>Nothing in the model knows about frogs. It sees tokens, and the tokens came from a list. So let's give it a different list. Paste anything, one name per line: dishes, street names, Pokémon, your team's project names. Put an emoji and a space in front of a line to give it a type, like the 🐸 in the nursery, or leave them off for a single kind of name.</p>
+
+<p>The page builds a vocabulary just for your list: the end token, your emoji (up to 8), then every character your names use, up to 128 tokens in all. Characters are normalised first (NFC), so an "é" typed two different ways is one token, and lowercased unless you untick <strong>lowercase</strong>. The context grows to fit your longest name, up to 48 tokens. The rest is the model we already know: 2 blocks, 64 numbers per token, 4 heads, AdamW, seed 1. To start you off, I've pasted 301 everyday names in three types: 🍎 fruit, 🥕 vegetables, 🌿 herbs and spices. The <strong>🍜 Vietnamese dishes</strong> chip swaps in 50 dishes instead.</p>
+
+<figure class="demo wide" id="playground">
+  <div class="demo-label">The playground · your list, its own vocabulary</div>
+  <textarea class="pglist" id="pg-text" name="list" rows="9" spellcheck="false" autocomplete="off" aria-label="Your list, one name per line, with an optional emoji and a space in front"></textarea>
+  <div class="btns">
+    <button class="primary" id="pg-train" type="button">Train</button>
+    <button id="pg-reset" type="button">Reset</button>
+    <label class="chk"><input type="checkbox" id="pg-lower" checked> lowercase</label>
+    <span class="lbl">speed</span>
+    <span><button class="chip on" data-pace="watch" type="button">🐢 watch</button><button class="chip" data-pace="full" type="button">⚡ full</button></span>
+    <span><button class="chip" id="pg-example" type="button">🍎 the starting list</button><button class="chip" id="pg-dishes" type="button">🍜 Vietnamese dishes</button><button class="chip" id="pg-clear" type="button">clear</button></span>
+  </div>
+  <div class="pgcount" id="pg-count" aria-live="polite"></div>
+  <div class="nstatus" id="pg-status" aria-live="polite"></div>
+  <div class="nnotice" id="pg-notice" hidden></div>
+  <div class="lablosswrap">
+    <canvas id="pg-cv" aria-label="Loss curves of your list's model: training loss (dark) and validation loss (red) against steps"></canvas>
+    <div class="legend"><span><span class="dot fg"></span>train (your names)</span><span><span class="dot red"></span>validation (about 10% of your names, held out)</span></div>
+  </div>
+  <div class="ndetail" id="pg-names" aria-live="off"></div>
+  <div class="btns">
+    <button id="pg-gen" type="button" disabled>Generate</button>
+    <button id="pg-save" type="button" disabled>Download this model</button>
+    <span class="small" id="pg-savestatus"></span>
+  </div>
+  <div class="sharebox" id="pg-share" hidden></div>
+  <figcaption><span class="when-nogpu">Edit the list or paste your own, and the page checks it: how many lines it keeps and how many tokens its vocabulary would have. Training on it needs WebGPU, which your browser doesn't have.</span><span class="when-gpu">Edit the list or paste your own, then press <strong>Train</strong>. While it trains, the cards show five names per type from the latest checkpoint. When it's done, the page keeps the checkpoint with the lowest validation loss (the ring on the red curve), and <strong>Generate</strong> draws fresh names from it. <strong>in your list</strong> means the model copied one of your lines, <strong>New!</strong> means it made the name up. Click a <strong>New!</strong> name to get a link to it: the link carries that one name and the times, never your list. This model never replaces the one the rest of the page uses.</span></figcaption>
+  <details class="panel" data-mat="playground">
+    <summary>▦ Numbers</summary>
+    <div class="pgmats"></div>
+  </details>
+  <details class="panel" data-math="playground">
+    <summary>∑ Math</summary>
+    <p>Your list changes two numbers of the model, the vocabulary size \(V\) and the context length \(T\). Everything else stays: \(d = 64\) numbers per token, \(L = 2\) blocks. The number of weights is the token table and the position table, then per block two layer norms (\(2 \cdot 2d\)), the attention (\(d \cdot 3d + 3d\) and \(d \cdot d + d\)) and the MLP (\(d \cdot 4d + 4d\) and \(4d \cdot d + d\)), then the last layer norm and the output layer:</p>
+    $$N = Vd + Td + L\,(12d^2 + 13d) + 2d + dV + V$$
+    <p>For your list right now:</p>
+    <div class="texlive" id="pg-tex"></div>
+  </details>
+  <details class="panel py" data-py="playground">
+    <summary>🐍 Python</summary>
+<textarea class="code" name="code" spellcheck="false" aria-label="Python code">
+import numpy as np
+
+# injected once your list's model exists: W (its weights, by GPT-2 tensor name), vocab (its tokens), cfg,
+# types (your emoji, maybe none), step (the kept checkpoint), js_probs (the page's probabilities for the first
+# letter, temperature 0.8), names_by_type (your list). Before that: only message.
+if "W" not in globals():
+    print(message)
+else:
+    d, H, L, T = cfg["d"], cfg["H"], cfg["L"], cfg["T"]
+    nT, hs = len(types), d // H
+
+    def layer_norm(x, w, b):
+        mu, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+        return (x - mu) / np.sqrt(var + 1e-5) * w + b
+
+    def gelu(x):
+        return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+    def softmax(z):
+        e = np.exp(z - z.max(-1, keepdims=True))
+        return e / e.sum(-1, keepdims=True)
+
+    def next_probs(ids, temp=0.8):
+        n = len(ids)
+        causal = np.tril(np.ones((n, n), dtype=bool))
+        x = W["wte.weight"][ids] + W["wpe.weight"][:n]
+        for l in range(L):
+            p = f"h.{l}."
+            h = layer_norm(x, W[p + "ln_1.weight"], W[p + "ln_1.bias"])
+            q, k, v = np.split(h @ W[p + "attn.c_attn.weight"] + W[p + "attn.c_attn.bias"], 3, axis=-1)
+            y = np.zeros_like(x)
+            for i in range(H):
+                s = slice(i * hs, (i + 1) * hs)
+                y[:, s] = softmax(np.where(causal, q[:, s] @ k[:, s].T / np.sqrt(hs), -np.inf)) @ v[:, s]
+            x = x + y @ W[p + "attn.c_proj.weight"] + W[p + "attn.c_proj.bias"]
+            h = layer_norm(x, W[p + "ln_2.weight"], W[p + "ln_2.bias"])
+            x = x + gelu(h @ W[p + "mlp.c_fc.weight"] + W[p + "mlp.c_fc.bias"]) @ W[p + "mlp.c_proj.weight"] + W[p + "mlp.c_proj.bias"]
+        z = (layer_norm(x[-1], W["ln_f.weight"], W["ln_f.bias"]) @ W["lm_head.weight"] + W["lm_head.bias"]).astype(np.float64) / temp
+        z[1:1 + nT] = -np.inf                     # the model never writes an emoji
+        return softmax(z)
+
+    start = 1 if nT else 0                        # the first emoji, or "." for a list without emoji
+    p = next_probs([start])
+    print(f"model at step {step}: {len(vocab)} tokens, T = {T}")
+    print(f"first-letter probabilities: NumPy vs the page, largest difference {np.abs(p - js_probs).max():.1e}")
+    top = np.argsort(-p)[:5]
+    print("most likely first letters:", ", ".join(f"{vocab[i]!r} {p[i]:.0%}" for i in top))
+
+    rng = np.random.default_rng(1)
+    def sample(t):
+        ids = [1 + t if nT else 0]
+        while len(ids) < T:
+            k = rng.choice(len(vocab), p=next_probs(ids))
+            if k == 0:                            # the end token
+                break
+            ids.append(k)
+        return "".join(vocab[i] for i in ids[1:])
+
+    for t in range(max(1, nT)):
+        mine = set(names_by_type[t])
+        for _ in range(3):
+            name = sample(t)
+            print((types[t] + " " if nT else "") + name, "   (in your list)" if name in mine else "   (new)")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>What to notice. A list of 301 names is small: the nursery trained on about 9,000. So the playground trains for about 15 passes over your list (at least 200 steps), and it keeps the checkpoint where the red validation loss was lowest, marked with a ring. With the starting list that's step 100. The validation loss fell from 3.53 to 2.62 there, then started to rise (2.65 at step 200) as the model began to learn its list by heart. Every one of 300 names I drew from the kept model was <strong>New!</strong>, like "rotterd sager" 🌿 and "hy pean" 🥕: made-up words with the shape of the real ones, spaces and all, though not good names yet. More names make better inventions. With 2,000 🐦 birds and 🐸 frogs from this article's own data (900 steps, about 4 s at ⚡ full), the validation loss kept falling, to 1.58, and 99% of 200 names were <strong>New!</strong>, like "polinesan swarbler" and "yellow-leasted warbler". The 50 dishes go the other way. By step 200 their validation loss is back up to 3.17, and even the kept step-100 model copies about half its names straight from the list.</p>
+
+<p>The model never knew it was naming frogs. Give the same few hundred lines of code a different list and it learns that list's patterns instead. That's the general part of a GPT: the architecture doesn't change, only the data does.</p>
+
+<!-- §14: From here to the big ones -->
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p><span class="when-gpu">Your model</span><span class="when-nogpu">This page's model</span> has 106,662 knobs. The models behind chatbots have billions. What changes between the two? Less than you'd think. GPT-2, the model OpenAI released in 2019, has exactly the pieces you met on this page: a token table and a position table, blocks of layer norm, attention and MLP adding into a residual stream, a softmax over the vocabulary, and a cross-entropy loss. Its layer norms even come first in each block, like ours. That's why the tensors in <span class="when-gpu">your model file</span><span class="when-nogpu">its model file</span> carry <strong>GPT-2's own names</strong>: <code>wte.weight</code>, <code>h.0.attn.c_attn.weight</code>, <code>lm_head.weight</code>. A modern open model like Llama 3.1 8B changes a few pieces, but the loop is the same: guess the next token, measure the surprise, nudge every knob.</p>
+
+<div class="tablewrap"><table class="bigtable">
+  <tr><th></th><th>this page's model</th><th>GPT-2 small<sup><a href="#fn-gpt2">1</a></sup></th><th>Llama 3.1 8B<sup><a href="#fn-llama">2</a></sup></th></tr>
+  <tr><td>parameters</td><td>106,662</td><td>124 million</td><td>8 billion</td></tr>
+  <tr><td>layers (blocks)</td><td>2</td><td>12</td><td>32</td></tr>
+  <tr><td>width d</td><td>64</td><td>768</td><td>4,096</td></tr>
+  <tr><td>attention heads</td><td>4, of 16 numbers each</td><td>12, of 64 each</td><td>32, of 128 each (sharing 8 key/value heads)</td></tr>
+  <tr><td>MLP hidden size</td><td>256 (GELU)</td><td>3,072 (GELU)</td><td>14,336 (SwiGLU)</td></tr>
+  <tr><td>positions</td><td>learned table</td><td>learned table</td><td>RoPE (rotations, no table)</td></tr>
+  <tr><td>context</td><td>26 tokens</td><td>1,024 tokens</td><td>128K tokens (8K during most of pre-training)</td></tr>
+  <tr><td>vocabulary</td><td>38: the end, 8 emoji, 29 characters</td><td>50,257 byte-level BPE tokens</td><td>128,000 BPE tokens</td></tr>
+  <tr><td>training data</td><td>8,998 names, about 168,000 tokens</td><td>WebText: 8 million documents, 40 GB of text</td><td>about 15 trillion tokens</td></tr>
+  <tr><td>training compute</td><td><span class="when-gpu">your GPU</span><span class="when-nogpu">a laptop GPU (M1)</span>: about a minute at 🐢, less at ⚡</td><td>not published</td><td>1.46 million H100 GPU hours</td></tr>
+</table></div>
+
+<p>From left to right the parameter count grows about 1,200 times, then about 65 times more. The shape stays. Llama's changes are refinements, not a new idea: positions are mixed in by rotating the queries and keys (RoPE) instead of adding a learned row, the MLP uses a gated activation (SwiGLU) instead of GELU, and groups of 4 query heads share one key/value head, which saves memory when generating long texts.</p>
+
+<p>The biggest visible difference is the <strong>tokens</strong>. Ours are single characters, so <code>🐸 slender bush frog</code> is 19 tokens: the 🐸, 17 characters and the end. GPT-2 uses <strong>BPE</strong> (byte-pair encoding): start from raw bytes and repeatedly merge the most common neighbouring pair into a new token, 50,000 times. Common words end up as one token, with their leading space attached. GPT-2's tokenizer reads <code>slender bush frog</code> as 4 tokens: <code>sl</code> <code>ender</code> <code>␣bush</code> <code>␣frog</code>. A rarer word gets cut into pieces (<code>varian keelback</code> is <code>v</code> <code>arian</code> <code>␣ke</code> <code>el</code> <code>back</code>), and the 🐸 isn't in its vocabulary at all: its 4 UTF-8 bytes come out as 3 tokens that mean nothing on their own. The trade: fewer tokens per sentence, so the same context holds far more text, but a much bigger table. GPT-2's <code>wte.weight</code> alone is 50,257 × 768, 38.6 million numbers, almost a third of the whole model. For names made of 29 characters, letters are the honest choice; for the whole internet, BPE wins.</p>
+
+<figure class="demo" id="download">
+  <div class="demo-label"><span class="when-gpu">Download your model</span><span class="when-nogpu">Download the model</span></div>
+  <div class="btns">
+    <button class="primary" id="dl-save" type="button"><span class="when-gpu">Download your model</span><span class="when-nogpu">Download the model</span></button>
+    <span id="dl-model" hidden></span>
+  </div>
+  <div class="nstatus" id="dl-status" aria-live="polite"></div>
+  <figcaption><span class="when-gpu">Press <strong>Download your model</strong> to save the active model as a <code>.safetensors</code> file, a format the Hugging Face hub uses for model weights. It's the pretrained model until you train your own in <a href="#nursery">the nursery</a>; then it's yours, with your run's seed, steps and validation loss (its loss on the 999 held-out names at the last checkpoint) written inside.</span><span class="when-nogpu">Press <strong>Download the model</strong> to save the pretrained model as a <code>.safetensors</code> file, a format the Hugging Face hub uses for model weights. Its seed, steps and validation loss are written inside. Training your own needs WebGPU.</span> Nothing is uploaded: the file is made in your browser.</figcaption>
+  <details class="panel" data-mat="download">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+</figure>
+
+<p>Inside it: 8 bytes that give the header's length, a JSON header that names every tensor with its shape and where its bytes are, and then 106,662 float32 numbers, one after another. That's all a model file is. GPT-2's file on the Hugging Face hub has the same layout and mostly the same names; Llama's uses the same format with names of its own. The next article opens one up: <strong>what's inside a model file</strong>, byte by byte, with <span class="when-gpu">your</span><span class="when-nogpu">this</span> frog-namer next to the real GPT-2.</p>
+
+<ol class="notes small">
+  <li id="fn-gpt2">GPT-2 small: Radford et al., <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">Language Models are Unsupervised Multitask Learners</a> (2019) for layers, width, context, the 50,257-token vocabulary, pre-layer-norm and WebText; heads (<code>n_head</code> 12), GELU (<code>gelu_new</code>) and the MLP size (left unset, so 4 × 768) from the released <a href="https://huggingface.co/openai-community/gpt2/blob/main/config.json">config.json</a>. The BPE examples come from running its released <code>vocab.json</code> and <code>merges.txt</code>. The paper's table says 117M parameters; counting the released weights gives 124,439,808.</li>
+  <li id="fn-llama">Llama 3.1 8B: Llama Team, AI @ Meta, <a href="https://arxiv.org/abs/2407.21783">The Llama 3 Herd of Models</a> (2024), Table 3, for layers, width, MLP size, heads, key/value heads, SwiGLU, RoPE and the 128K vocabulary, and the 8K pre-training context; the <a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md">Llama 3.1 model card</a> for 8B parameters, the 128K context, 15T+ training tokens and 1.46M H100 GPU hours.</li>
+</ol>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table class="cheat">
+  <tr><th>idea</th><th>formula</th><th>meaning</th></tr>
+  <tr><td>token embedding</td><td><div class="cf">\(x_i = \text{wte}[t_i] + \text{wpe}[i]\)</div></td><td>each token becomes its row of 64 numbers, plus the row for its position</td></tr>
+  <tr><td>attention</td><td><div class="cf">\(a_{ij} = \operatorname{softmax}_{j \le i}\!\left(\dfrac{q_i \cdot k_j}{\sqrt{16}}\right)\)<br>\(y_i = \sum_{j \le i} a_{ij}\, v_j\)</div></td><td>each token scores every token up to itself, then takes a weighted blend of their values</td></tr>
+  <tr><td>block (pre-LN)</td><td><div class="cf">\(x \leftarrow x + \text{Attn}(\text{LN}_1(x))\)<br>\(x \leftarrow x + \text{MLP}(\text{LN}_2(x))\)</div></td><td>normalise, work something out, add it back into the residual stream; twice per block, two blocks</td></tr>
+  <tr><td>softmax</td><td><div class="cf">\(p_k = \dfrac{e^{\,z_k/\tau}}{\sum_{k'} e^{\,z_{k'}/\tau}}\)</div></td><td>turns 38 scores into probabilities that sum to 1; \(\tau = 1\) for the loss, the temperature slider when sampling</td></tr>
+  <tr><td>cross-entropy</td><td><div class="cf">\(L = \dfrac{1}{n}\sum_{i=1}^{n} -\log p(x_{i+1} \mid x_1, \dots, x_i)\)</div></td><td>the average surprise at the real next token; training pushes it down</td></tr>
+  <tr><td>AdamW</td><td><div class="cf">\(m \leftarrow \beta_1 m + (1-\beta_1)\,g\)<br>\(v \leftarrow \beta_2 v + (1-\beta_2)\,g^2\)<br>\(w \leftarrow w\,(1 - \eta_t\lambda) - \eta_t\,\dfrac{m / (1-\beta_1^{\,t})}{\sqrt{v / (1-\beta_2^{\,t})} + \epsilon}\)</div></td><td>a step downhill sized by each weight's own gradient history, plus a tiny pull toward 0 on every weight (\(\beta_1 = 0.9,\ \beta_2 = 0.999,\ \epsilon = 10^{-8},\ \lambda = 0.01\))</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A GPT is not a mind that has read the internet. It's a next-token guesser. Tokens become little arrows of numbers. Attention lets each one gather what it needs from the tokens before it, a few blocks of weighted sums turn that into a score for every possible next token, and softmax turns the scores into probabilities. Training lowers the average surprise at the real next token, one small step at a time, on a graphics card. Generating is picking a token, sticking it on the end and asking again. And <strong>a prompt is just the first tokens</strong>: here a 🐸, in a chatbot your whole conversation.</p>
+
+<p><span class="when-gpu"><strong>Keep the model you trained:</strong> <a href="#download">download it</a>.</span><span class="when-nogpu"><strong>Keep the model:</strong> <a href="#download">download it</a> (the pretrained one: training your own needs WebGPU).</span> The next article (coming soon) opens a file just like it and shows what's inside a model, number by number.</p>
+
+<p>If you want to go further: Andrej Karpathy's <a href="https://github.com/karpathy/makemore">makemore</a> trains character-level models on a list of names, much like this page, and his <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a> is a GPT in about 300 lines of PyTorch that can load the real GPT-2 weights. Then read the 2017 paper that introduced this architecture, <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>. It describes an encoder and a decoder; a GPT is the decoder half, without the part that reads the encoder. <span class="when-gpu">Happy training</span><span class="when-nogpu">Happy reading</span>, and may all your frogs be new! 🐸✨</p>
+
+<p class="small datanote"><strong>Data.</strong> Names from <a href="https://www.wikidata.org/">Wikidata</a> (CC0), snapshot 2026-12-02, fetched from its <a href="https://query.wikidata.org/">SPARQL query service</a>.</p>
+
+<p class="colophon">Built with plain JavaScript, WebGPU and canvas. Math by KaTeX, Python by Pyodide. <span class="when-gpu">The model trains on your own GPU; nothing</span><span class="when-nogpu">Nothing</span> is sent to a server.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/w/folds.workshop/"><small>← previous</small>Fold the paper, step by step</a><a class="next" href="/w/model.inside/"><small>next →</small>What&#39;s inside a model file?</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#the-whole-idea-in-one-picture">The whole idea in one picture</a></li><li><a href="#a-model-that-has-read-every-frog-the-dataset">A model that has read every frog: the dataset</a></li><li><a href="#letters-to-numbers-tokens">Letters to numbers: tokens</a></li><li><a href="#guess-the-next-letter-counting">Guess the next letter: counting</a></li><li><a href="#why-counting-can-t-remember-context">Why counting can&#39;t remember: context</a></li><li><a href="#each-letter-becomes-a-little-arrow-embeddings">Each letter becomes a little arrow: embeddings</a></li><li><a href="#looking-back-attention">Looking back: attention</a></li><li><a href="#thinking-about-what-it-saw-the-block">Thinking about what it saw: the block</a></li><li><a href="#scoring-the-guess-softmax-and-the-loss">Scoring the guess: softmax and the loss</a></li><li><a href="#training-your-gpua-gpu-does-the-arithmetic">Training: your GPUa GPU does the arithmetic</a></li><li><a href="#steering-it-prompts-and-temperature">Steering it: prompts and temperature</a></li><li><a href="#learning-by-heart-overfitting">Learning by heart: overfitting</a></li><li><a href="#one-model-or-eight-sharing-what-it-learned">One model or eight: sharing what it learned</a></li><li><a href="#your-list-your-gptyour-list-its-own-gpt-the-playground">Your list, your GPTYour list, its own GPT: the playground</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Train a tiny GPT</a></div>
+      <nav id="TableOfContents"><ul><li><a href="#the-whole-idea-in-one-picture">The whole idea in one picture</a></li><li><a href="#a-model-that-has-read-every-frog-the-dataset">A model that has read every frog: the dataset</a></li><li><a href="#letters-to-numbers-tokens">Letters to numbers: tokens</a></li><li><a href="#guess-the-next-letter-counting">Guess the next letter: counting</a></li><li><a href="#why-counting-can-t-remember-context">Why counting can&#39;t remember: context</a></li><li><a href="#each-letter-becomes-a-little-arrow-embeddings">Each letter becomes a little arrow: embeddings</a></li><li><a href="#looking-back-attention">Looking back: attention</a></li><li><a href="#thinking-about-what-it-saw-the-block">Thinking about what it saw: the block</a></li><li><a href="#scoring-the-guess-softmax-and-the-loss">Scoring the guess: softmax and the loss</a></li><li><a href="#training-your-gpua-gpu-does-the-arithmetic">Training: your GPUa GPU does the arithmetic</a></li><li><a href="#steering-it-prompts-and-temperature">Steering it: prompts and temperature</a></li><li><a href="#learning-by-heart-overfitting">Learning by heart: overfitting</a></li><li><a href="#one-model-or-eight-sharing-what-it-learned">One model or eight: sharing what it learned</a></li><li><a href="#your-list-your-gptyour-list-its-own-gpt-the-playground">Your list, your GPTYour list, its own GPT: the playground</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Ftiny.gpt%2F&amp;text=Train&#43;a&#43;tiny&#43;GPT" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Ftiny.gpt%2F&amp;t=Train&#43;a&#43;tiny&#43;GPT" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Ftiny.gpt%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Train&#43;a&#43;tiny&#43;GPT&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Ftiny.gpt%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/tiny.gpt/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

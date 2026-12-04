@@ -1,0 +1,1797 @@
+/* Site stylesheet, light theme only. Sections: fonts, tokens, base elements, page frame and site header,
+   post lists, article, post chrome (back arrow, TOC, mobile bar), footer, components, syntax colours.
+   static/lib/ia/ia.css (interactive pieces) loads after this file and uses the same tokens. */
+
+/* ================================================================== fonts (self-hosted Latin subsets, OFL) */
+
+@font-face {
+  font-family: "Charis SIL";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/lib/fonts/charis-sil-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Charis SIL";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/lib/fonts/charis-sil-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Charis SIL";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/lib/fonts/charis-sil-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/lib/fonts/nunito.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/lib/fonts/nunito-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/lib/fonts/jetbrains-mono.woff2") format("woff2");
+}
+
+/* ================================================================== tokens */
+
+:root {
+  /* colour. Red: headings and "act here" / active states. Teal: done, ok, secondary accent. Muted: metadata only. */
+  --bg: #f2f0ee;
+  --fg: #22272a;
+  --muted: #6b6b6b;
+  --red: #cc2a41;
+  --red-tint: rgba(204, 42, 65, 0.6);
+  --red-wash: rgba(204, 42, 65, 0.06);
+  --teal: #567c77;
+  --teal-ink: #3f615c; /* teal for text: 4.5:1 and up on --bg and --code-bg */
+  --teal-tint: rgba(86, 124, 119, 0.4);
+  --teal-soft: var(--teal-tint);
+  --teal-wash: rgba(86, 124, 119, 0.12);
+  --blue: #3355a0;
+  --orange: #b0591a;
+  --amber: #8a5a00; /* drafts */
+  --card: #f8f7f5;
+  --code-bg: #fbfaf8;
+  --line: #d8d2cc;
+  --rule: rgba(34, 39, 42, 0.08); /* table row / column dividers */
+  --underline: #aaa; /* resting link underline */
+  --fg-wash: rgba(34, 39, 42, 0.06);
+  --peach: #ffe4d0; /* old wasm demo boxes */
+  --peach-deep: #eaceb8;
+
+  /* type */
+  --serif: "Charis SIL", Charter, Georgia, serif; /* prose */
+  --head: Georgia, Cambria, serif; /* headings */
+  --sans: Nunito, sans-serif; /* UI */
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; /* code and labels */
+  --fs-xs: 0.75rem; /* 12px: labels, captions */
+  --fs-sm: 0.875rem; /* 14px: metadata, tables, small UI */
+  --fs-base: 1rem; /* 16px: UI text */
+  --fs-prose: 1.0625rem; /* 17px: article prose */
+  --fs-h3: 1.25rem;
+  --fs-h2: 1.375rem; /* article h2, list section headings */
+  --fs-h1: 2.2rem; /* post title */
+  --fs-code: 0.85em; /* code, relative to the surrounding text (~14.5px in prose) */
+}
+@media (max-width: 727px) {
+  :root {
+    --fs-h1: 1.6rem;
+  }
+}
+
+/* ================================================================== base elements */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: 1.725;
+  text-rendering: geometricPrecision;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4,
+.h1, .h2 {
+  display: block;
+  font-family: var(--head);
+  font-weight: 700;
+  font-style: normal;
+  color: var(--red);
+}
+h1,
+.h1 {
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  font-size: 2em;
+  letter-spacing: 0.01em;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+h2,
+.h2 {
+  position: relative;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--fs-h2);
+}
+h3,
+h4 {
+  margin-top: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: var(--fg);
+}
+h3 {
+  font-size: var(--fs-h3);
+}
+h4 {
+  display: inline;
+  font-size: var(--fs-sm);
+}
+
+hr {
+  margin: 20px 0;
+  border: 0.5px dashed var(--muted);
+  opacity: 0.5;
+}
+strong {
+  font-weight: 700;
+}
+small {
+  font-size: 0.85em;
+}
+abbr {
+  border-bottom: 1px dotted;
+}
+:is(ul, ol) :is(ul, ol) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  overflow: auto;
+}
+th,
+td {
+  font-size: var(--fs-sm);
+}
+/* one header style for every table, Markdown or interactive: ink, small mono */
+th {
+  padding: 0.4rem 0.9rem 0.45rem;
+  border-bottom: 2px solid var(--line);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: bottom;
+}
+td {
+  padding: 0 8px;
+}
+
+/* one code style for every code block, Markdown or interactive */
+code {
+  font-family: var(--mono);
+  font-size: var(--fs-code);
+}
+article .content code {
+  padding: 0.1em 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--code-bg);
+}
+/* inline code moves to the next line whole instead of splitting (`python main.py`); a chip wider than the
+   line still wraps inside itself, so it can never push the page sideways */
+article .content :not(pre) > code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+pre {
+  overflow-x: auto;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+}
+pre code,
+article .content pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ================================================================== page frame, site header */
+
+.max-width {
+  max-width: 48rem;
+}
+.mx-auto {
+  margin-right: auto;
+  margin-left: auto;
+}
+.px3 {
+  padding-right: 2rem;
+  padding-left: 2rem;
+}
+.py4 {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+@media (max-width: 480px) {
+  .px3 {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 6000000;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow-wrap: break-word;
+}
+.content.index {
+  padding-bottom: 6rem;
+}
+.content p {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.content code {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* links: ink with a grey underline that turns red on hover */
+.content a {
+  color: var(--fg);
+  text-decoration: none;
+  background-image: linear-gradient(transparent, transparent 5px, var(--underline) 5px, var(--underline));
+  background-position: bottom;
+  background-size: 100% 6px;
+  background-repeat: repeat-x;
+}
+.content a:hover {
+  background-image: linear-gradient(transparent, transparent 4px, var(--red-tint) 4px, var(--red-tint));
+}
+.content a.icon {
+  background: none;
+}
+.content a.icon:hover {
+  background-image: none;
+  color: var(--teal);
+}
+.content a code {
+  text-decoration: underline var(--underline);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.content a:hover code {
+  text-decoration: none;
+  border-color: var(--red-tint);
+  border-bottom-width: 2px;
+}
+.content :is(h1, .h1, h2, .h2, h3, h4) a {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+.content :is(h1, .h1, h2, .h2, h3, h4) a:hover {
+  background-image: linear-gradient(transparent, transparent 6px, var(--teal-tint) 6px, var(--teal-tint));
+  background-position: bottom;
+  background-size: 100% 6px;
+  background-repeat: repeat-x;
+}
+
+#header {
+  width: 100%;
+  margin: 0 auto 2rem;
+}
+#header h1 {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-h2);
+  line-height: 2rem;
+}
+#header a {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+#header #logo {
+  display: inline-block;
+  float: left;
+  margin: -40px 40px -10px -15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#header #logo img {
+  display: block;
+  width: 100px;
+  height: 150px;
+  border-radius: 5px;
+  filter: grayscale(100%);
+  mix-blend-mode: multiply;
+}
+#header:hover #logo img,
+#header #logo:focus-visible img {
+  filter: none;
+}
+@media screen and (max-width: 480px) {
+  #header #title {
+    display: table;
+    min-height: 50px;
+  }
+  #header #title h1 {
+    display: table-cell;
+    vertical-align: middle;
+  }
+}
+
+#section-desc {
+  margin: 10px 0;
+}
+#about .desc-cv {
+  padding-bottom: 14px;
+}
+
+/* site menu under the intro */
+#homepage-menu {
+  margin-top: 30px;
+}
+#homepage-menu .items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 30px;
+}
+#homepage-menu .item {
+  font-size: var(--fs-base);
+}
+#homepage-menu .item a.selected {
+  color: var(--red);
+  background-image: linear-gradient(transparent, transparent 5px, var(--red) 5px, var(--red));
+}
+#homepage-menu .menu-icon {
+  margin-left: 0.15rem;
+  color: var(--red);
+}
+#homepage-menu .menu-icon .icon-svg {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: 0.3em;
+}
+#homepage-menu .item-rss {
+  margin-left: auto;
+}
+#homepage-menu .item-rss a {
+  background: none;
+  color: var(--muted);
+}
+#homepage-menu .item-rss a:hover {
+  color: var(--red);
+}
+@media (max-width: 480px) {
+  #homepage-menu .items {
+    gap: 8px 16px;
+  }
+}
+
+/* ================================================================== post lists (home, /w/, /til/, tags, about, …) */
+
+/* list section headings ("Top", "Recent", years): the size of an article h2. Today they are
+   <span class="h1|h2">; an <h2> directly in a list section gets the same look. */
+main > section > :is(.h1, .h2, h2) {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--fs-h2);
+}
+#projects .h1 a {
+  cursor: default;
+}
+
+.post-list,
+.project-list {
+  padding: 0;
+  list-style: none;
+}
+.post-list .post-item {
+  margin: 0 0 1rem;
+}
+.post-list .post-item .meta,
+.project-list .project-item .meta {
+  display: block;
+  margin-right: 16px;
+  color: var(--muted);
+  font-size: var(--fs-base);
+}
+.post-list .post-item .meta {
+  min-width: 100px;
+}
+#archive .post-list .post-item .meta {
+  font-size: var(--fs-sm);
+}
+@media (min-width: 480px) {
+  .post-list .post-item {
+    display: flex;
+    margin-bottom: 5px;
+  }
+}
+
+/* TIL / DRAFT labels after a title */
+.post-label {
+  margin-left: 0.3rem;
+  color: var(--teal-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  vertical-align: 0.1em;
+}
+.post-label.draft {
+  color: var(--amber);
+}
+/* interactive / workshop marker after a title */
+.post-icon {
+  margin-left: 0.3rem;
+  color: var(--red);
+}
+.post-icon .icon-svg {
+  vertical-align: -0.1em;
+}
+.see-all {
+  margin-top: 0.8rem;
+}
+.archive-year {
+  display: block;
+}
+
+.project-list .project-item {
+  display: flex;
+  margin-bottom: 5px;
+}
+.project-list .project-item p {
+  display: inline;
+}
+#speaking .project-list .project-item .meta {
+  min-width: 45px;
+}
+#projects .project-list .project-item .meta {
+  min-width: 140px;
+}
+#projects2 .project-list .project-item {
+  display: block;
+  padding-bottom: 10px;
+}
+#projects2 .project-list .project-item .meta {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  min-width: 80px;
+}
+#projects2 .project-list .project-item .name-list {
+  display: flex;
+}
+#projects2 .project-list .project-item .name + .name {
+  padding-left: 10px;
+}
+/* About › Work: fixed-width left column so descriptions line up */
+#work .project-item {
+  display: flex;
+  gap: 1.2rem;
+  margin-bottom: 0.9rem;
+}
+#work .project-item .meta {
+  flex: 0 0 7.5rem;
+  margin: 0;
+}
+#work .project-item .date {
+  white-space: nowrap;
+}
+#work .project-item .desc {
+  flex: 1;
+}
+@media (max-width: 600px) {
+  #work .project-item {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  #work .project-item .meta {
+    flex: none;
+  }
+}
+
+.desc-cv,
+.cv {
+  font-family: var(--serif);
+  font-size: var(--fs-prose);
+  font-style: italic;
+}
+.style-alt {
+  font-style: normal;
+}
+
+/* tag list: /w/, /tags/, tag pages */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 1.5rem 0 0.5rem;
+}
+.content .tag-chips a.tag-chip {
+  font-size: var(--fs-base);
+  background-image: none;
+}
+.content .tag-chips a.tag-chip:hover,
+.content .tag-chips a.tag-chip.selected {
+  color: var(--red);
+  background-image: none;
+}
+.content .tag-chips .count {
+  margin-left: 0.2rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  vertical-align: 0.35em;
+}
+
+/* /ai/: the interactive pieces as a numbered path */
+.ai-list {
+  counter-reset: ai;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-item {
+  counter-increment: ai;
+  position: relative;
+  margin: 0 0 1.75rem;
+  padding-left: 3rem;
+}
+.ai-item::before {
+  content: counter(ai);
+  position: absolute;
+  left: 0;
+  top: -0.2rem;
+  width: 2.1rem;
+  color: var(--red);
+  font-family: var(--head);
+  font-size: var(--fs-h1);
+  line-height: 1;
+  text-align: right;
+}
+.ai-item .ai-title {
+  font-family: var(--head);
+  font-size: var(--fs-h3);
+}
+.ai-item .ai-meta {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ai-item .ai-meta .post-label {
+  margin: 0 0.4rem 0 0;
+}
+.ai-item .ai-meta .post-label .icon-svg {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.3em;
+}
+.ai-item p {
+  margin: 0;
+}
+/* drafts (only rendered by `./run watch`): after the numbered path, unnumbered and muted */
+.ai-upcoming-title {
+  margin: 2.5rem 0 0;
+  color: var(--muted);
+}
+.ai-upcoming .ai-item {
+  counter-increment: none;
+  padding-left: 3rem;
+  opacity: 0.7;
+}
+.ai-upcoming .ai-item::before {
+  content: none;
+}
+.ai-item .ai-meta .post-label.draft {
+  margin-left: 0.4rem;
+}
+
+/* ================================================================== article */
+
+/* top bar of every post: "Oliver Nguyen" on the left, the post's own links on the right (front matter `nav`) */
+/* one bar style with the list pages' site bar (#site-bar): serif name, then the links in the UI font */
+nav.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin: 0 0 2.5rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+}
+nav.site a {
+  background: none;
+  color: var(--fg);
+}
+nav.site a:hover {
+  background-image: linear-gradient(transparent, transparent 4px, var(--red-tint) 4px, var(--red-tint));
+  background-position: bottom;
+  background-size: 100% 6px;
+  background-repeat: repeat-x;
+}
+
+article header .posttitle {
+  margin: 0;
+  font-size: var(--fs-h1);
+  line-height: 1.25;
+}
+article header .meta {
+  margin: 1rem 0;
+}
+article header .meta * {
+  color: var(--muted);
+  font-size: var(--fs-base);
+}
+article header .meta .postdate {
+  display: inline;
+}
+article header .meta .article-tag {
+  display: inline-block;
+}
+/* tags: "·" separators drawn by CSS, grey like the meta line, red on hover */
+article header .meta a.tag-link,
+article header .meta a.kind-link {
+  background-image: none;
+  color: inherit;
+}
+article header .meta a.tag-link::before {
+  content: "·";
+  display: inline-block;
+  margin: 0 0.45rem 0 0.35rem;
+}
+article header .meta a.tag-link:hover,
+article header .meta a.kind-link:hover {
+  color: var(--red);
+}
+.published-at {
+  display: block;
+}
+.published-at a {
+  display: inline-block;
+  background-image: none;
+  font-weight: 600;
+}
+
+/* drafts (only rendered by `./run watch`) */
+.draft-banner {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  color: var(--amber);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* prose: Charis SIL at 17px, the same size as the interactive pieces */
+article .content {
+  font-family: var(--serif); /* p and li inherit it, so a page-level override (vn posts) reaches them */
+}
+article .content,
+article .content p,
+article .content li {
+  font-size: var(--fs-prose);
+  text-align: left;
+  overflow-wrap: unset;
+  hyphens: unset;
+}
+/* measure: running text stays ~68 characters wide; code, tables, figures and demos keep the full column */
+article .content > :is(p, ul, ol, dl, blockquote, h2, h3, h4):not(.wide, .xwide, .wide-l) {
+  max-width: 40rem;
+}
+article .content p {
+  margin-top: 0.2em;
+  margin-bottom: 0.5em;
+}
+article .content .highlight + p {
+  margin-top: 0.5em;
+}
+article .content p + :is(ul, ol) {
+  margin-top: 0;
+}
+article .content ul {
+  padding-left: 1.8em;
+}
+/* long links (and URLs) must wrap, or narrow screens scroll sideways */
+article .content a {
+  overflow-wrap: anywhere;
+}
+
+/* headings: h2 red, like the post title and the interactive pieces */
+article .content h2 {
+  font-size: var(--fs-h2);
+}
+
+/* heading anchor: a '#' after the heading, shown on hover or focus; clicking copies the section URL */
+article .content .heading-anchor {
+  position: relative;
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+article .content :is(h2, h3, h4):hover .heading-anchor,
+article .content .heading-anchor:focus,
+article .content .heading-anchor.copied {
+  opacity: 1;
+}
+article .content .heading-anchor:hover {
+  color: var(--red);
+  background-image: none;
+}
+article .content .heading-anchor.copied::after {
+  content: "Copied!";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.6em;
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+article .content img,
+article .content video {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  height: auto;
+}
+/* terminal screenshots (`![…](x.png)` + `{.term}`): rounded, with breathing room */
+.term img,
+img.term {
+  display: block;
+  max-width: 100%;
+  margin: 1.2em auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+}
+
+article .content blockquote {
+  margin: 1rem 0 2rem;
+  padding: 0.5rem 0;
+  color: var(--red);
+  font-weight: 700;
+  quotes: "\201C" "\201D" "\2018" "\2019";
+}
+article .content blockquote::before {
+  margin-right: 0.25em;
+  content: "\201C";
+  vertical-align: -0.4em;
+  font-size: 2em;
+  line-height: 0.1em;
+}
+article .content blockquote p {
+  margin: 0;
+  padding: 0 0 0 1rem;
+  color: var(--fg);
+  font-size: var(--fs-h3);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.5;
+}
+article .content blockquote footer {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* code blocks: highlighted ones (.highlight > pre.chroma) hang 2rem into the margin */
+article .content .highlight {
+  position: relative;
+  margin: 1rem -2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code-bg);
+}
+article .content .highlight pre {
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+article .content pre + pre {
+  margin-top: 1rem;
+}
+@media (max-width: 480px) {
+  article .content .highlight {
+    margin: 1rem -1rem;
+  }
+}
+/* up to the column width the hang reaches the screen edges: square corners, no side borders */
+@media (max-width: 48rem) {
+  article .content .highlight,
+  article .content .highlight pre {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+}
+@media (max-width: 499px) {
+  article .content pre {
+    padding: 1rem;
+  }
+  article .content pre + pre {
+    margin-top: 0.5rem;
+  }
+}
+
+/* "Copy" button on code blocks (script.js): shown on hover or keyboard focus, always on touch screens */
+article .content .highlight .btn-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 0 10px 1px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--code-bg); /* solid, so long lines don't show through */
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+article .content .highlight:hover .btn-copy,
+article .content .highlight:focus-within .btn-copy {
+  opacity: 1;
+}
+article .content .highlight .btn-copy:hover {
+  border-color: var(--red-tint);
+  border-bottom-width: 2px;
+  color: var(--fg);
+}
+@media (hover: none) {
+  article .content .highlight .btn-copy {
+    opacity: 1;
+  }
+}
+
+/* long code blocks (> 50 lines) start collapsed; see initLongCodeBlocks in script.js */
+article .content .highlight.collapsible {
+  padding-bottom: 2.4rem;
+}
+article .content .highlight.collapsed pre {
+  max-height: 31rem; /* ~20 lines */
+  overflow-y: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+article .content .highlight .btn-expand {
+  position: absolute;
+  left: 50%;
+  bottom: 0.5rem;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--code-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+article .content .highlight .btn-expand:hover {
+  border-color: var(--red-tint);
+  color: var(--red);
+}
+
+/* tables: subtle row and column dividers, roomy cells */
+article .content table {
+  margin: 1.75rem 0;
+  line-height: 1.5;
+}
+article .content tbody td {
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+article .content tbody tr:last-child td {
+  border-bottom: none;
+}
+article .content tbody tr:hover {
+  background: var(--fg-wash);
+}
+article .content thead th:not(:last-child),
+article .content tbody td:not(:last-child) {
+  border-right: 1px solid var(--rule);
+}
+article .content table code {
+  white-space: nowrap; /* keep `jj-clean-divergent` on one line; the column widens instead */
+}
+/* narrow screens: a table too wide (non-wrapping code) scrolls inside itself, not the whole page */
+@media (max-width: 727px) {
+  article .content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* AI series: previous / next piece, above "Let's stay connected!" */
+nav.series {
+  display: flex;
+  gap: 1rem;
+  margin: 3rem 0 1rem;
+}
+nav.series a {
+  flex: 1;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-image: none;
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+nav.series a:hover {
+  border-color: var(--red-tint);
+}
+nav.series a.next {
+  margin-left: auto;
+  text-align: right;
+}
+nav.series small {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+@media (max-width: 480px) {
+  nav.series {
+    flex-direction: column;
+  }
+}
+
+/* ================================================================== post chrome: back arrow + TOC (desktop), bottom bar (mobile) */
+
+#header-post {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3.5rem 0 1rem; /* top clears the fixed back button (~54px) */
+}
+#header-post a {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+#header-post a code {
+  padding: 0.1rem 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--code-bg);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+@media screen and (max-width: 499px) {
+  #header-post {
+    display: none;
+  }
+}
+
+/* back arrow: fades out while scrolling down (script.js) */
+.menu-icons {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+#header-post #menu-icon {
+  position: fixed;
+  top: 0.3rem;
+  left: 0.1rem;
+  display: block;
+  margin: 0 2rem 0 15px;
+  padding: 0.5rem 1rem 0.3rem 0.1rem;
+  border: 1px solid transparent;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+#header-post #menu-icon:hover,
+#header-post #menu-icon:focus-visible {
+  opacity: 1 !important;
+  background-color: var(--bg);
+  color: var(--red);
+}
+#header-post .icon-text {
+  visibility: hidden;
+  font-size: 1.2em;
+}
+#header-post #menu-icon:is(:hover, :focus-visible) .icon-text {
+  visibility: visible;
+}
+
+/* TOC: a column of dots; hovering it (or tabbing into it) shows the labels. The list can be taller than the
+   screen: it scrolls, and the script keeps the active dot in view. */
+#header-post #header-toc {
+  z-index: -1;
+  max-height: calc(100vh - 5rem); /* fit within viewport minus back-button zone */
+  margin: 0 0 2rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-left: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#header-post #header-toc::-webkit-scrollbar {
+  display: none;
+}
+#header-post #header-toc ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#header-post #header-toc nav > ul {
+  margin-block: 1em;
+}
+#header-post #header-toc li {
+  display: list-item;
+  vertical-align: middle;
+}
+#header-post #header-toc li a {
+  display: none;
+}
+#header-post #header-toc li::before {
+  content: "●";
+  display: inline-block;
+  padding: 0;
+  text-align: center;
+  opacity: 0.2;
+  transition: opacity 1s, color 1s;
+}
+#header-post #header-toc li.active::before {
+  opacity: 1;
+  color: var(--red);
+}
+#header-post #header-toc li.active > a {
+  color: var(--red);
+  font-weight: 600;
+}
+#header-post #header-toc li:hover > a,
+#header-post #header-toc li a:is(:hover, :focus-visible),
+#header-post #header-toc li:hover::before {
+  color: var(--red);
+}
+#header-post #header-toc li:hover::before {
+  transition: color 0.1s;
+  cursor: pointer;
+}
+#header-post #header-toc:is(:hover, :focus-within) {
+  padding-right: 2rem;
+  border: 1px solid var(--line);
+  border-left: none;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: var(--card);
+  box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.1);
+  scrollbar-width: thin;
+}
+#header-post #header-toc:is(:hover, :focus-within) ul ul {
+  padding-left: 0.5rem;
+}
+#header-post #header-toc:is(:hover, :focus-within) li a {
+  display: inline;
+}
+#header-post #header-toc:is(:hover, :focus-within) li::before {
+  padding-right: 0.5rem;
+  opacity: 1;
+}
+#header-post #header-toc:hover::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+#header-post #header-toc:hover::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--line);
+}
+
+/* mobile bottom bar: Back / TOC / Share; slides away while scrolling down (script.js) */
+#footer-post {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5000000;
+  width: 100%;
+  border-top: 1px solid var(--underline);
+  background: var(--card);
+  transition: transform 0.2s;
+}
+#footer-post.away {
+  transform: translateY(100%);
+}
+#footer-post a {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+#footer-post #actions-footer {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  text-align: center;
+  white-space: nowrap;
+}
+#footer-post #actions-footer a {
+  flex: 1 0 0;
+  margin: 0;
+  padding: 1rem 0;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom) * 2);
+  color: var(--red);
+}
+#footer-post #actions-footer .hidden {
+  visibility: hidden;
+}
+#footer-post #share-footer {
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  text-align: center;
+}
+#footer-post #share-footer ul {
+  display: table;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#footer-post #share-footer ul li {
+  display: inline-table;
+  width: 20%;
+  padding: 10px;
+  vertical-align: middle;
+}
+#footer-post #share-footer a.icon:hover {
+  color: var(--teal);
+}
+#footer-post #toc-footer {
+  clear: both;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 0 100px 10px rgba(120, 120, 120, 0.5);
+  text-align: left;
+}
+#footer-post #toc-footer #TableOfContents,
+#footer-post #toc-footer .toc-header {
+  padding-left: 20px;
+  font-family: var(--head);
+}
+#footer-post #toc-footer #TableOfContents ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+#footer-post #toc-footer #TableOfContents ul li {
+  line-height: 30px;
+}
+#footer-post #toc-footer #TableOfContents > ul > li,
+#footer-post #toc-footer .toc-header a {
+  color: var(--muted);
+  font-size: 1em;
+}
+#footer-post #toc-footer #TableOfContents > ul > li > ul > li {
+  font-size: 1em;
+  line-height: 15px;
+}
+#footer-post #toc-footer #TableOfContents > ul > li a,
+#footer-post #toc-footer .toc-header {
+  font-size: 1.1em;
+  line-height: 2em;
+}
+#footer-post #toc-footer #TableOfContents > ul > li > ul > li > ul > li,
+#footer-post #toc-footer .toc-header {
+  display: list-item;
+  margin-bottom: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+#footer-post #toc-footer #TableOfContents > ul > li > ul > li > ul > li {
+  padding-left: 10px;
+}
+#footer-post #toc-footer #TableOfContents > ul > li a code {
+  border: none;
+  font-size: 0.9em;
+}
+#footer-post #toc-footer a:hover {
+  color: var(--fg);
+}
+#footer-post #toc-footer #TableOfContents .alt {
+  display: inline;
+}
+@media screen and (min-width: 500px) {
+  #footer-post-container {
+    display: none;
+  }
+}
+
+/* ================================================================== site footer */
+
+#footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  text-align: center;
+}
+#footer a {
+  background-image: none;
+  color: var(--muted);
+  text-decoration: underline;
+}
+#footer a:hover {
+  color: var(--fg);
+}
+#footer .footer-left {
+  line-height: 20px;
+  vertical-align: middle;
+}
+@media (min-width: 39rem) {
+  #footer {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-content: center;
+    align-items: center;
+  }
+  #footer .footer-left {
+    align-self: flex-start;
+    margin-right: 20px;
+  }
+}
+
+/* ================================================================== components */
+
+.nowrap {
+  white-space: nowrap;
+}
+.more {
+  cursor: pointer;
+}
+.alt {
+  display: none;
+}
+
+/* inline SVG icons (partials/icon.html) */
+.icon-svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  overflow: visible;
+}
+.icon-svg.icon-lg {
+  width: 1.33em;
+  height: 1.33em;
+  vertical-align: -0.225em;
+}
+.js-copy-link.copied::after {
+  content: "Copied!";
+  margin-left: 0.3rem;
+  color: var(--red);
+  font-size: var(--fs-xs);
+}
+
+/* social icons: no separators, comfortable tap targets */
+.social-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+.content .social-icons a.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: none;
+}
+.content .social-icons a.icon:hover {
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+/* newsletter */
+#home-subscription {
+  margin: 20px 0 -40px;
+}
+#home-subscription h2 {
+  margin-top: 0;
+  font-size: var(--fs-h2);
+}
+/* old wasm demos (w/wasmgo*, box1.html) */
+.content .box {
+  margin: 1rem -1rem 1rem -2rem;
+  padding: 30px;
+  border-radius: 6px;
+  background: var(--peach);
+  overflow: hidden;
+}
+.content .box .label {
+  display: inline-block;
+  width: 15rem;
+}
+.content .box .output {
+  margin: 2rem -2.2rem -2rem;
+  padding: 15px calc(30px + 0.2rem);
+  background: var(--peach-deep);
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+}
+.content .box input {
+  padding: 3px 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+}
+.content .box input:is([type="button"], [type="submit"]) {
+  font-family: var(--sans);
+}
+
+/* ================================================================== syntax colours (Chroma), the palette of ia.css's editor */
+
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .ow, .ne) {
+  color: var(--red);
+  font-weight: 600;
+}
+.chroma :is(.kt, .nb, .bp, .nd) {
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) {
+  color: var(--teal-ink);
+}
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .no) {
+  color: var(--orange);
+}
+.chroma :is(.nf, .fm, .nc, .na, .nt) {
+  color: var(--blue);
+}
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ================================================================== site structure (templates in layouts/):
+   one-line site bar and page titles on list pages, home "Start here" cards, site footer, post ending
+   (see also, related posts, author box, share row, subscribe line), keyboard-reachable TOC labels */
+
+/* list pages other than home: name + menu on one line (partials/site-bar.html), then the page's own h1 */
+#site-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  margin: 0 0 2rem;
+}
+#site-bar .site-name,
+nav.site .site-name {
+  background: none;
+  color: var(--fg);
+  font-family: var(--head);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+#site-bar .site-name:hover,
+nav.site .site-name:hover {
+  color: var(--red);
+}
+#site-bar #homepage-menu {
+  flex: 1;
+  margin: 0;
+}
+.page-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-h1);
+  line-height: 1.25;
+}
+
+/* home: "Start here", three entry cards */
+.start-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.content a.start-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.content a.start-card:is(:hover, :focus-visible) {
+  border-color: var(--red-tint);
+  background: var(--card);
+  box-shadow: 0 2px 8px var(--fg-wash);
+}
+.content a.start-card:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.start-card h3 {
+  margin: 0 0 0.25rem;
+  color: var(--red);
+  font-size: var(--fs-h3);
+}
+.start-card:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.start-card p {
+  margin: 0 0 0.5rem;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  font-size: var(--fs-sm);
+}
+.start-card .start-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+/* every card opens with a visual of the same height: the AI card's preview, or a few post names in mono */
+.start-card .start-thumb,
+.start-card .start-picks {
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+  margin: 0 0 0.6rem;
+  border-radius: 6px;
+}
+.start-card .start-thumb {
+  object-fit: contain;
+}
+.start-card .start-picks {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  list-style: none;
+}
+.start-card .start-picks li {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.start-card .start-picks li::before {
+  content: "→ ";
+  color: var(--red);
+}
+
+/* phones: a smaller gap above the first bar, and the list pages' menu on one row under the name. The RSS
+   icon would sit alone on a third row, so it is left out there (the feed stays linked from <head>). */
+@media (max-width: 480px) {
+  .py4 {
+    padding-top: 1.5rem;
+  }
+  #site-bar #homepage-menu {
+    flex-basis: 100%;
+  }
+  #homepage-menu .item-rss {
+    display: none;
+  }
+}
+
+/* site footer: in the page flow instead of pinned to the bottom */
+.content.index {
+  padding-bottom: 2rem;
+}
+#footer {
+  position: static;
+  margin: auto 0 0;
+  padding-top: 3rem;
+}
+@media (max-width: 600px) {
+  .content.index {
+    padding-bottom: 5rem; /* room for the mobile bottom bar on posts */
+  }
+}
+
+/* posts: site links on the right of nav.site */
+nav.site .site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+nav.site .site-links a {
+  background-image: linear-gradient(transparent, transparent 5px, var(--underline) 5px, var(--underline));
+  background-position: bottom;
+  background-size: 100% 6px;
+  background-repeat: repeat-x;
+}
+nav.site .site-links a:hover {
+  background-image: linear-gradient(transparent, transparent 4px, var(--red-tint) 4px, var(--red-tint));
+}
+
+/* end of a post: Related, the author card, subscribe */
+article .content .related,
+article .content .post-end {
+  max-width: 40rem;
+}
+article .content :is(.related, .post-end) h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: var(--fs-h3);
+}
+article .content :is(.related, .post-end) .heading-anchor {
+  display: none;
+}
+article .content .related .post-list {
+  padding-left: 0;
+}
+article .content .related li {
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+}
+.post-end {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+/* the last Related row's own bottom margin already spaces it from the rule */
+article .content .related + .post-end {
+  margin-top: 1rem;
+}
+/* author card: avatar, then one text column (name, bio, social icons, and the share row under a dashed rule).
+   Icons in both rows are the same size with 40px hit areas; each row starts at the text's left edge (the -11px
+   pulls the first icon's padding out of the column, so its glyph lines up with the bio). */
+.author-box {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: start;
+  font-family: var(--sans);
+}
+.author-box > :not(.author-avatar) {
+  grid-column: 2;
+}
+.content .author-box .author-avatar {
+  grid-row: 1 / span 4;
+  background: none;
+}
+/* the whole portrait, in its own 2:3 shape (like the home header), never cropped */
+.author-box .author-avatar img {
+  display: block;
+  width: 64px;
+  height: auto;
+  margin: 0;
+  border-radius: 4px;
+  object-fit: contain;
+  filter: grayscale(100%);
+  /* the portrait's white background takes the page color, like the home header */
+  mix-blend-mode: multiply;
+}
+.author-box:hover .author-avatar img {
+  filter: none;
+}
+article .content .author-box h2 {
+  margin: 0.1rem 0 0.35rem;
+}
+article .content .author-box p.author-bio {
+  max-width: 34rem;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+.author-box .social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 0 -11px;
+  padding: 0;
+  list-style: none;
+}
+.author-box .author-social {
+  margin-top: 0.4rem;
+}
+.content .author-box a.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+}
+.content .author-box a.icon:is(:hover, :focus-visible) {
+  background: var(--red-wash);
+  color: var(--red);
+}
+.author-box a.icon .icon-svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+@media (max-width: 480px) {
+  /* phone: small avatar beside the name, everything else at full width under them */
+  .author-box {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .author-box > :not(.author-avatar, h2) {
+    grid-column: 1 / -1;
+  }
+  .content .author-box .author-avatar {
+    grid-row: 1;
+    align-self: center;
+  }
+  .author-box .author-avatar img {
+    width: 40px;
+  }
+  article .content .author-box h2 {
+    align-self: center;
+    margin: 0;
+  }
+  article .content .author-box p.author-bio {
+    margin-top: 0.6rem;
+  }
+}
+
+/* subscribe line: the whole button is the link, with a 40px+ hit area */
+.subscribe-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-family: var(--sans);
+}
+article .content p.subscribe-line {
+  margin: 1.75rem 0 0;
+  font-size: var(--fs-base);
+}
+.content a.subscribe-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 1.1rem;
+  border: 1.5px solid var(--red);
+  border-radius: 8px;
+  background: none;
+  color: var(--red);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.content a.subscribe-btn:is(:hover, :focus-visible) {
+  background: var(--red-wash);
+}
+.content a.subscribe-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* TOC labels: hidden from the eye, not from the keyboard (display: none would make the links unfocusable);
+   the :hover / :focus-within rule above brings them back */
+#header-post #header-toc li a {
+  display: inline-block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#header-post #header-toc:is(:hover, :focus-within) li a {
+  display: inline;
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}

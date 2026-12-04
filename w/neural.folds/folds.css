@@ -1,0 +1,56 @@
+/* Folding space: extras on top of ../neural.network/style.css (same palette, fonts, demos, drawers) */
+.ia .center { text-align: center; }
+.ia .mono { font-family: var(--mono); }
+.ia canvas.plane.sq { max-width: none; aspect-ratio: 1; cursor: default; }
+.ia canvas.plane { aspect-ratio: 1; }
+.ia #warp-cv, .ia #bend-a { cursor: default; }
+.ia .grid-plane canvas.plane { max-width: 360px; }
+
+/* demo 3: the living sheet */
+.ia .sheetgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .ia .sheetgrid { grid-template-columns: minmax(0, 1fr); } }
+.ia .glbox { position: relative; }
+.ia #gl { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 72vh; border-radius: 6px; touch-action: none; cursor: grab; outline: none; background: #f2f0ee; }
+.ia #gl:active { cursor: grabbing; }
+.ia #gl:focus-visible { box-shadow: 0 0 0 2px var(--red); }
+.ia .hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 12px var(--mono); color: var(--muted); background: rgba(248,247,245,.85); padding: 2px 8px; border-radius: 4px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
+.ia .hint.gone { opacity: 0; }
+.ia .corner { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.85); }
+.ia .glfail { padding: 2rem; text-align: center; color: var(--red); }
+.ia .side { display: flex; flex-direction: column; gap: 0.4rem; }
+.ia .side canvas { box-shadow: inset 0 0 0 1px var(--line); }
+.ia #arch { width: 100%; height: auto; display: block; }
+.ia .verdict { margin: 0; line-height: 1.5; }
+.ia .scrub { display: flex; align-items: center; gap: 10px; margin: 0.8rem 0 0.3rem; }
+.ia .scrub input { flex: 1; }
+.ia #stages button { font-size: 12px; padding: 1px 8px; }
+.ia .caption { min-height: 4.6em; margin: 0.4rem 0.1rem 0.6rem; font-size: 0.95rem; }
+
+/* demo 4: the comparison grid */
+.ia .cmp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 760px) { .ia .cmp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ia .tile { display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-align: left; line-height: 1.3; }
+.ia .tile canvas { aspect-ratio: 1; border-radius: 3px; }
+.ia .tile .tl { font-size: 11px; font-weight: 600; }
+.ia .tile .tv { font-size: 10.5px; }
+.ia .tile.ok .tv { color: var(--red); }
+.ia .tile.cur { box-shadow: 0 0 0 2px var(--fg); }
+.ia .tile:hover { background: #fbfaf8; }
+
+/* demo 7 */
+.ia canvas.tour { max-width: 440px; margin: 0 auto; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* matrix tables in drawers (same as part 1) */
+.ia .mats { padding: 0.3rem 0 0.7rem; }
+.ia .meq { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.55rem; margin: 0.5rem 0; }
+.ia .meq > .mop { font-family: var(--mono); color: var(--muted); font-size: 0.9rem; padding-top: 1.1rem; white-space: nowrap; }
+.ia .mlayer { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); margin-top: 0.6rem; }
+@media (max-width: 760px) {
+  .ia .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0.6rem; }
+  .ia .side > .small:first-child, .ia .side .verdict { grid-column: 1 / -1; }
+}
+/* matrix equations sit in the middle of their drawer */
+.ia .mats .meq { justify-content: center; }
+.ia .mats > p, .ia .mats .mlayer { text-align: center; }
+/* cheat sheet: keep each formula on one line (the table scrolls sideways on phones instead) */
+.ia .tablewrap td:nth-child(2), .ia .tablewrap td:nth-child(2) .katex { white-space: nowrap; }

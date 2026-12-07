@@ -1,0 +1,133 @@
+/* ---------- demos ---------- */
+
+/* spam demo */
+
+/* network view */
+
+/* math & python drawers */
+/* display math: shrink-to-fit (fitMath), else a thin scrollbar below the formula, never over it */
+/* editor = colored <pre> underneath a transparent <textarea>; both share exact metrics */
+
+/* "press this next" pulse, and inline hints */
+
+/* ▦ Numbers drawers: live matrix tables */
+/* show() tables under a Python drawer's output */
+
+/* ===================== model.inside additions ===================== */
+.ia .modelchip { font-family: var(--mono); font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; background: #fff; }
+.ia .modelchip b { color: var(--fg); }
+.ia .demo-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.ia canvas:focus-visible, .ia .seg:focus-visible, .ia .bit:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ia .xr-msg.err, .ia .err { color: var(--red); }
+
+/* 1. the 8-byte model */
+.ia .bytes { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.6rem 0 0.2rem; }
+.ia .bgroup { display: inline-flex; gap: 3px; align-items: center; flex-wrap: wrap; }
+.ia .blabel { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 100%; }
+.ia input.byte { width: 2.4em; font-family: var(--mono); font-size: 15px; text-align: center; padding: 4px 0; border: 1.5px solid var(--fg); border-radius: 5px; background: #fff; color: var(--fg); text-transform: lowercase; }
+.ia input.byte:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.ia input.byte.bad { border-color: var(--red); background: rgba(204,42,65,0.08); }
+.ia canvas.line { max-width: 360px; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* 2. bits */
+.ia .bits { display: flex; flex-wrap: wrap; gap: 2px; margin: 0.5rem 0 0.2rem; }
+.ia .bit { width: 1.45em; padding: 2px 0; font-size: 14px; text-align: center; border-radius: 3px; border-width: 1px; }
+.ia .bit.sgn { border-color: var(--fg); }
+.ia .bit.exp { border-color: var(--fg); background: rgba(34,39,42,0.12); }
+.ia .bit.man { border-color: var(--line); background: #fff; }
+.ia .bit.one { font-weight: 700; color: var(--red); }
+.ia .parts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.ia .parts .sgn::before, .ia .parts .exp::before, .ia .parts .man::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; vertical-align: -0.05em; border: 1px solid var(--fg); border-radius: 2px; }
+.ia .parts .exp::before { background: rgba(34,39,42,0.12); }
+.ia .parts .man::before { border-color: var(--line); background: #fff; }
+.ia input.num { font-family: var(--mono); font-size: 14px; width: 9em; padding: 3px 6px; border: 1px solid var(--fg); border-radius: 6px; background: #fff; color: var(--fg); }
+
+/* 3. file map + hex */
+.ia .filebar { display: flex; height: 34px; border: 1.5px solid var(--fg); border-radius: 6px; overflow: hidden; margin: 0.5rem 0; background: #fff; }
+.ia .seg { min-width: 5px; border: 0; border-radius: 0; padding: 0; border-right: 1px solid rgba(255,255,255,0.8); background: rgba(34,39,42,0.18); }
+.ia .seg:hover { background: rgba(34,39,42,0.32); }
+.ia .seg.seg-len { background: var(--fg); min-width: 7px; }
+.ia .seg.seg-hdr { background: rgba(34,39,42,0.55); min-width: 12px; }
+.ia .seg.sel { background: var(--red) !important; }
+.ia .filebar-lab { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ia .hex { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; overflow-x: auto; white-space: pre; margin-top: 0.5rem; }
+.ia .hex .off { color: #a29a92; }
+.ia .hex .on { color: var(--red); font-weight: 600; }
+.ia .jsonbox { font-family: var(--mono); font-size: 13px; line-height: 1.5; background: #fbfaf8; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; max-height: 15rem; overflow: auto; white-space: pre; margin-top: 0.5rem; }
+.ia .jsonbox .jk { color: var(--red); }
+.ia .jsonbox .js { color: var(--teal); }
+.ia .jsonbox .jt { cursor: pointer; display: inline-block; border-radius: 3px; }
+.ia .jsonbox .jt:hover { background: rgba(204,42,65,0.08); }
+.ia .vals { font-family: var(--mono); font-size: 14px; }
+.ia .k { font-family: var(--mono); color: var(--red); font-weight: 600; }
+.ia .filepick { font-family: var(--mono); font-size: 14px; border: 1px solid var(--fg); border-radius: 6px; padding: 3px 10px; cursor: pointer; display: inline-block; line-height: 1.6; }
+.ia .filepick:hover { background: rgba(34,39,42,0.06); }
+.ia .filepick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ia .filepick:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* 4. treemap + strip */
+.ia .legend .sq { display: inline-block; width: 11px; height: 11px; border: 1px solid rgba(34,39,42,0.5); border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.ia .legend .sq.hatch { background-image: repeating-linear-gradient(135deg, rgba(34,39,42,0.35) 0 1px, transparent 1px 4px); }
+.ia .stripwrap { display: flex; gap: 4px; align-items: flex-start; margin-top: 0.6rem; overflow-x: auto; }
+.ia .rowlab { font-family: var(--mono); color: var(--muted); text-align: right; min-width: 1.4em; }
+.ia #tm-strip { box-shadow: 0 0 0 1px var(--line); border-radius: 2px; image-rendering: pixelated; width: auto; }
+
+/* names + result boxes */
+.ia .cmp2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 0.7rem; }
+@media (max-width: 680px) { .ia .cmp2 { grid-template-columns: minmax(0, 1fr); } }
+.ia .cmp2 > div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.7rem; min-width: 0; }
+.ia .rhead { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); margin-bottom: 0.3rem; }
+.ia .names { font-family: var(--mono); font-size: 14px; line-height: 1.75; }
+.ia .names > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia .names .em { display: inline-block; width: 1.6em; }
+.ia .names .sep { color: var(--muted); margin: 0 0.35em; }
+.ia .note { font-size: 16px; margin: 0.4rem 0; }
+
+/* 7. quant */
+.ia #q-chart svg { width: 100%; height: auto; display: block; margin-top: 0.4rem; }
+.ia select { font-family: var(--mono); font-size: 14px; border: 1px solid var(--fg); border-radius: 6px; padding: 2px 6px; background: #fff; color: var(--fg); max-width: 100%; }
+
+/* 8. X-ray */
+.ia .drop { border: 2px dashed var(--fg); border-radius: 12px; padding: 1.1rem 1rem; text-align: center; background: #fff; transition: background 0.15s; }
+.ia .drop.over { background: rgba(204,42,65,0.06); border-color: var(--red); }
+.ia .drop p { margin: 0.2rem 0; }
+.ia .drop .big { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.ia #xr-chips { justify-content: center; }
+.ia .xr-msg { font-family: var(--mono); font-size: 13px; color: var(--muted); min-height: 1.3em; margin-top: 0.4rem; }
+.ia #xr-sum { font-size: 16px; line-height: 1.6; margin: 0.8rem 0 0.4rem; }
+.ia #xr-warn { font-size: 15px; color: var(--red); }
+.ia #xray { position: relative; }
+.ia .maplab { font-family: var(--mono); font-size: 13px; font-weight: 600; margin: 0.6rem 0 0.2rem; }
+.ia #xr-maps canvas { width: auto; max-width: 100%; cursor: pointer; }
+.ia .tip { position: absolute; z-index: 5; pointer-events: none; background: var(--fg); color: #f2f0ee; font-family: var(--mono); font-size: 13px; line-height: 1.5; padding: 0.35rem 0.6rem; border-radius: 6px; max-width: 240px; overflow-wrap: anywhere; }
+.ia .lstrip { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 0.8rem 0 0.3rem; }
+.ia .lbar { flex: 1 1 0; min-width: 1px; max-width: 26px; height: 100%; display: flex; flex-direction: column-reverse; border-bottom: 1.5px solid var(--fg); }
+.ia .lbar i { display: block; width: 100%; }
+.ia table.meta td:first-child, .ia table.ttab td:first-child { font-weight: 400; }
+.ia table.meta td { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+.ia table.ttab td, .ia table.ttab th, .ia table.align td, .ia table.align th, .ia table.calc td, .ia table.calc th, .ia table.cmp td, .ia table.cmp th { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.ia table.ttab tr.sel td, .ia table.calc tr.sel td { background: rgba(204,42,65,0.08); }
+.ia table.align tr.match td { background: rgba(34,39,42,0.05); }
+.ia table.align td:first-child { font-weight: 400; }
+.ia table.calc td.no { color: var(--red); font-weight: 600; }
+.ia table.cmp td { white-space: normal; }
+.ia .calcin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 0.8rem; align-items: center; font-family: var(--mono); font-size: 14px; }
+.ia .calcin input { font-family: var(--mono); font-size: 14px; width: 7em; padding: 2px 6px; border: 1px solid var(--fg); border-radius: 6px; background: #fff; }
+
+/* 🎯 challenges */
+.ia .challenge { margin: 0.8rem 0 0.4rem; padding: 0.6rem 0.8rem; border: 1.5px dashed var(--line); border-radius: 8px; font-size: 0.9em; }
+.ia .challenge.solved { border-style: solid; border-color: rgba(86,124,119,0.6); background: rgba(86,124,119,0.06); }
+.ia .ch-head { display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--red); }
+.ia .ch-goal { margin: 0.2rem 0 0.3rem; }
+.ia .ch-choices button { white-space: normal; text-align: left; }
+.ia .ch-in { width: 9em; }
+.ia .ch-hint { margin: 0.3rem 0 0; }
+.ia .ch-hint summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+.ia .ch-status { min-height: 1.2em; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.ia .ch-status.ok { color: var(--teal); font-weight: 600; }
+.ia .ch-status.no { color: var(--red); }
+.ia .swapper { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ia .swapper select { font: inherit; font-size: 14px; }
+.ia button.rowpick { border: 0; padding: 0; background: none; font: inherit; text-align: left; text-decoration: underline dotted; cursor: pointer; }
+.ia tr.picked td { background: rgba(34,39,42,0.07); }
+.ia button.linkish { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }

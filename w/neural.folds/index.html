@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folding space | Oliver Nguyen</title>
+  <meta name="description" content="What a neural network does to space: every layer stretches, bends and folds the paper the data lives on, until one straight cut separates the classes. Live 3D, paper snowflakes, runnable Python.">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/neural.folds/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Folding space">
+  <meta property="og:description" content="What a neural network does to space: every layer stretches, bends and folds the paper the data lives on, until one straight cut separates the classes. Live 3D, paper snowflakes, runnable Python.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/neural.folds/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base-white_hu_f5ebcf4ed421c011.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folding space">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-11-27T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-11-27T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base-white_hu_f5ebcf4ed421c011.png">
+  <meta name="twitter:title" content="Folding space">
+  <meta name="twitter:description" content="What a neural network does to space: every layer stretches, bends and folds the paper the data lives on, until one straight cut separates the classes. Live 3D, paper snowflakes, runnable Python.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-11-27T00:00:00Z","datePublished":"2026-11-27T00:00:00Z","description":"What a neural network does to space: every layer stretches, bends and folds the paper the data lives on, until one straight cut separates the classes. Live 3D, paper snowflakes, runnable Python.","headline":"Folding space","image":"https://olivernguyen.io/og/base-white_hu_f5ebcf4ed421c011.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/neural.folds/","url":"https://olivernguyen.io/w/neural.folds/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <link rel="stylesheet" href="folds.css">
+<script defer src="net.js"></script>
+<script defer src="kit.js"></script>
+<script defer src="sheet.js"></script>
+<script defer src="views.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="app.js"></script>
+<script defer src="/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links"><a href="/ai/">ML/AI</a><a href="/w/folds.workshop/">workshop</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Folding space: what a neural network does to the paper 🗞️
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-11-27" itemprop="datePublished">2026-11-27</time>
+          &nbsp;·&nbsp; ~35 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever looked at a neural network's decision boundary, a wiggly line curling neatly around the red dots, and wondered how a pile of multiplications and additions drew <em>that</em>? In <a href="../neural.network/">part 1</a> we built networks one neuron at a time and watched the formulas. This time, let's watch something else: what those formulas do to space.</p>
+<p class="hook">Here's the whole trick in one sentence. <strong>A neural network can't draw a curved line.</strong> All it can do is pick up the paper the data is printed on, then stretch it, bend it and fold it, until one straight cut separates red from teal. Every figure below is that paper, live: you can drag it, train it, turn it around in 3D, and even fold a real one.</p>
+<p class="small">Under each figure, <strong>▦ Numbers</strong> shows the actual matrices, <strong>∑ Math</strong> the formulas, and <strong>🐍 Python</strong> runnable NumPy code that talks to the figure. ✨</p>
+
+<hr>
+
+<h2 id="bend-then-cut">Bend the paper, then cut</h2>
+<p>Think of the two classes as two earphone cables tangled in your pocket: a red one and a teal one, spiralling around each other. Lying flat like that, no straight cut can separate them. But you're allowed to move the paper they're printed on.</p>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 660 190" role="img" aria-label="Three panels: flat paper with two tangled spirals; the same paper stretched and bent in space; a straight plane cutting the bent paper so red and teal end up on different sides.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a" text-anchor="middle">
+    <rect x="20" y="30" width="150" height="120" rx="3" fill="#f8f4ec" stroke="#22272a" stroke-width="1.2"/>
+    <path d="M95 90 m0 0 q18 -4 20 14 q0 26 -32 26 q-38 0 -38 -36 q0 -46 50 -46" fill="none" stroke="#cc2a41" stroke-width="3"/>
+    <path d="M95 90 q-18 4 -20 -14 q0 -26 32 -26 q38 0 38 36 q0 46 -50 46" fill="none" stroke="#567c77" stroke-width="3"/>
+    <text x="95" y="172">tangled, flat</text>
+    <line x1="182" y1="90" x2="226.8" y2="90" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="207" y="78" font-size="10">stretch</text><text x="207" y="108" font-size="10">bend, fold</text>
+    <path d="M250 135 Q300 40 350 120 T440 70 L440 40 Q395 85 350 90 Q300 10 250 105 Z" fill="#f8f4ec" stroke="#22272a" stroke-width="1.2"/>
+    <path d="M262 104 Q300 50 340 98" fill="none" stroke="#cc2a41" stroke-width="3"/>
+    <path d="M360 102 Q400 82 432 60" fill="none" stroke="#567c77" stroke-width="3"/>
+    <text x="345" y="172">pulled apart</text>
+    <line x1="452" y1="90" x2="496.8" y2="90" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="477" y="78" font-size="10">one</text><text x="477" y="108" font-size="10">straight cut</text>
+    <path d="M520 135 Q560 40 600 120 L640 70 L640 40 Q610 85 600 90 Q560 10 520 105 Z" fill="#f8f4ec" stroke="#22272a" stroke-width="1.2"/>
+    <path d="M530 104 Q560 50 590 98" fill="none" stroke="#cc2a41" stroke-width="3"/>
+    <path d="M605 96 Q622 82 636 62" fill="none" stroke="#567c77" stroke-width="3"/>
+    <line x1="598" y1="20" x2="598" y2="150" stroke="#22272a" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="598" y="14" font-size="14">✂</text>
+    <text x="580" y="172">separated</text>
+  </g>
+</svg>
+</figure>
+
+<p>Every layer of a network does two things to the paper. A <strong>linear part</strong> (a matrix) stretches, rotates and tilts it, and a <strong>bend</strong> (the activation function) curves or folds it. At the very end, the output neuron makes <strong>one straight cut</strong>. Let's take those three moves one at a time.</p>
+
+<hr>
+
+<h2 id="a-matrix-is-what-it-does-to-the-grid">A matrix is what it does to the grid</h2>
+<p>A layer with two neurons computes, for every point \(\mathbf{x}\) on the paper, two new numbers: \(\mathbf{x}' = W\mathbf{x} + \mathbf{b}\). Usually we read that as "each neuron takes a weighted sum". Here's another way to read it: <strong>W moves every point of the paper at once</strong>, so it moves the paper itself.</p>
+<p>And you only need to know where two arrows go. The first column of \(W\) is where the arrow \(\hat\imath\) (one step right) lands; the second column is where \(\hat\jmath\) (one step up) lands. Every other point follows, because \(W\mathbf{x} = x_1\hat\imath' + x_2\hat\jmath'\). The bias \(\mathbf{b}\) just slides the whole sheet.</p>
+
+<figure class="demo" id="warp-fig">
+  <div class="demo-label">Demo 1 · move the paper with a matrix</div>
+  <div class="grid-plane">
+    <canvas id="warp-cv" class="plane" aria-label="The paper with the earphone data after the matrix W and bias b. Drag the arrow tips or the origin."></canvas>
+    <div>
+      <div class="btns"><span class="lbl">try</span><span id="warp-pre"><button class="chip on" data-p="nothing">nothing</button><button class="chip" data-p="rotate">rotate</button><button class="chip" data-p="stretch">stretch</button><button class="chip" data-p="shear">shear</button><button class="chip" data-p="flip">flip</button><button class="chip" data-p="flatten">flatten</button><button class="chip" data-p="move">slide (b)</button></span></div>
+      <div class="sl"><span>amount</span><input id="warp-amt" type="range" min="0" max="1" step="0.01" value="1"><output id="warp-amt-o">1.00</output></div>
+      <div id="warp-out" class="readout small"></div>
+      <p class="small">Notice what never happens: straight lines stay straight, parallel lines stay parallel, and every grid square becomes the same parallelogram.</p>
+    </div>
+  </div>
+  <figcaption>Drag the two arrow tips (î and ĵ) and the white dot at their base (b). Then press <b>flatten</b>: when the arrows line up, the whole paper collapses onto a line. Slide <b>amount</b> to morph from the original paper.</figcaption>
+  <details class="panel" data-mat="warp">
+    <summary>▦ Numbers</summary>
+    <p class="small">One point through the layer, then the first five points of the data at once. Shading: <span class="red">red</span> positive, <span class="teal">teal</span> negative.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="warp">
+    <summary>∑ Math</summary>
+    <p>The layer and its current numbers:</p>
+    <div class="texlive" id="warp-tex"></div>
+    <p>The <strong>determinant</strong> \(\det W = w_{11}w_{22} - w_{12}w_{21}\) is how much the area of any patch of paper gets multiplied by. Negative means the paper flipped over; zero means it was flattened onto a line (or a point), and that's the one move nothing can undo: two different inputs now have the same numbers.</p>
+    <p>Two linear layers in a row are still one: \(W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = (W_2W_1)\mathbf{x} + (W_2\mathbf{b}_1 + \mathbf{b}_2)\).</p>
+  </details>
+  <details class="panel py" data-py="warp">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected from the demo: X (the earphone points, one row each), W (2x2), b (2,)
+X, W, b = np.array(X), np.array(W), np.array(b)
+
+X2 = X @ W.T + b                     # move every point at once
+print("det W =", round(np.linalg.det(W), 3), " (how much area is multiplied by)")
+
+# three points on a straight line are still on a straight line afterwards
+line = np.array([[-1.0, -1.0], [0.0, 0.5], [1.0, 2.0]]) @ W.T + b
+d1, d2 = line[1] - line[0], line[2] - line[1]
+print("still on one line?", bool(np.isclose(d1[0] * d2[1] - d1[1] * d2[0], 0)))
+
+# and two matrices in a row are just one matrix
+W2 = np.array([[0.5, -1.0], [1.2, 0.3]])
+print("W2 @ (W @ x) == (W2 @ W) @ x ?", np.allclose((X @ W.T) @ W2.T, X @ (W2 @ W).T))
+
+show("W", W, rows=["x'1", "x'2"], cols=["x1", "x2"])
+show("X[:5]", X[:5], cols=["x1", "x2"])
+show("X2[:5] = X[:5] @ W.T + b", X2[:5], cols=["x'1", "x'2"])
+
+# send a 45 degree rotation back to the demo (edit me)
+a = np.pi / 4
+export = {"W": [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]], "b": [0.0, 0.0]}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Drag as much as you like: the red and teal cables stay tangled. A matrix can tilt and stretch the paper, but a straight cut after it is still a straight cut before it. And stacking more matrices doesn't help either, because two in a row are just one bigger move of the same kind. <strong>We need something that bends.</strong></p>
+
+<hr>
+
+<h2 id="the-bend-where-straight-lines-stop-being-straight">The bend: where straight lines stop being straight</h2>
+<p>After the matrix, each neuron passes its number through an <strong>activation function</strong>, one coordinate at a time. In part 1 we drew those as little curves. On the paper, they look like this.</p>
+
+<figure class="demo wide" id="bend-fig">
+  <div class="demo-label">Demo 2 · bend the paper</div>
+  <div class="grid2">
+    <div><div class="small center">after W·x + b (drag the arrows)</div><canvas id="bend-a" class="plane sq" aria-label="The paper after the matrix; drag the arrows."></canvas></div>
+    <div><div class="small center">after the bend</div><canvas id="bend-b" class="plane sq" aria-label="The same paper after the activation function."></canvas></div>
+  </div>
+  <div class="btns"><span class="lbl">bend</span><span id="bend-act"><button class="chip" data-v="none">none</button><button class="chip" data-v="tanh">tanh</button><button class="chip on" data-v="relu">relu</button><button class="chip" data-v="abs">|z| = relu(z) + relu(−z)</button></span></div>
+  <div class="sl"><span>amount</span><input id="bend-amt" type="range" min="0" max="1" step="0.01" value="1"><output id="bend-amt-o">1.00</output></div>
+  <p id="bend-note" class="explain small"></p>
+  <figcaption>Pick a bend and watch it happen on the right. Drag the arrows on the left to change what gets bent: with <b>relu</b>, every bit of paper that crosses a red dashed line gets pressed flat onto it.</figcaption>
+  <details class="panel" data-mat="bend">
+    <summary>▦ Numbers</summary>
+    <p class="small">The first five points, before and after each step.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="bend">
+    <summary>∑ Math</summary>
+    $$\mathbf{z} = W\mathbf{x} + \mathbf{b}, \qquad \mathbf{h} = f(\mathbf{z}) = \begin{bmatrix} f(z_1) \\ f(z_2) \end{bmatrix}$$
+    <p>For ReLU, \(f(z) = \max(0, z)\): the crease lines are exactly where \(z_1 = 0\) or \(z_2 = 0\), one straight crease per neuron. A fold is two ReLUs: \(|z| = \operatorname{relu}(z) + \operatorname{relu}(-z)\).</p>
+  </details>
+  <details class="panel py" data-py="bend">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+relu = lambda z: np.maximum(0, z)
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(500, 2))
+Ws = [rng.normal(size=(2, 2)) for _ in range(5)]
+
+# five linear layers are exactly one matrix...
+H = X
+for W in Ws:
+    H = H @ W.T
+one = Ws[4] @ Ws[3] @ Ws[2] @ Ws[1] @ Ws[0]
+print("5 linear layers == 1 matrix?", np.allclose(H, X @ one.T))
+
+# ...but add a single ReLU and no matrix can do the same job
+H = relu(X @ Ws[0].T)
+M, *_ = np.linalg.lstsq(X, H, rcond=None)          # the best single matrix we can find
+print("one ReLU layer: the best single matrix is still off by", np.abs(X @ M - H).mean().round(3),
+      "on average (the outputs are", np.abs(H).mean().round(3), "on average)")
+
+# a fold is two ReLUs
+z = np.linspace(-2, 2, 9)
+show("relu(z) + relu(-z) vs |z|", np.stack([z, relu(z) + relu(-z), np.abs(z)]),
+     rows=["z", "relu(z)+relu(-z)", "|z|"], cols=[f"{v:g}" for v in z])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Now straight lines can become curves (tanh), and the paper can be creased (ReLU) or folded right on top of itself (|z|). But with two neurons, the paper is stuck in a flat plane, like a tablecloth you can only push around on the table. <strong>What if a layer had three neurons?</strong></p>
+
+<hr>
+
+<h2 id="lifting-the-paper-three-neurons-three-dimensions">Lifting the paper: three neurons, three dimensions</h2>
+<p>Three neurons give every point <em>three</em> numbers, so the paper now lives in 3D. The matrix lifts it off the table, tilted but still perfectly flat (a linear map can't bend anything). Then the bend curves it. And the output neuron, \(w_1h_1 + w_2h_2 + w_3h_3 + c\), is positive on one side of a <strong>flat plane</strong> through that space: that's the straight cut.</p>
+<p>Below is a real network, trained on the dots in this page. Press <strong>▶ play</strong> to follow the paper through each step, and drag to turn it around.</p>
+
+<figure class="demo wide" id="sheet-fig">
+  <div class="demo-label">Demo 3 · the living sheet</div>
+  <div class="sheetgrid">
+    <div class="glbox">
+      <canvas id="gl" tabindex="0" aria-label="3D view of the paper carried through the network. Drag or use the arrow keys to rotate."></canvas>
+      <div id="hint" class="hint">drag to rotate · scroll or pinch to zoom</div>
+      <button id="home" class="corner chip" title="reset the view">⟲ view</button>
+      <p id="glfail" class="glfail" hidden></p>
+    </div>
+    <div class="side">
+      <div class="small">the same network, flat: its answer at every spot of the paper, and the dots</div>
+      <canvas id="flat" class="plane" aria-label="The network's answer drawn on the flat input plane, with the training dots and every hidden neuron's z = 0 line dashed."></canvas>
+      <svg id="arch" viewBox="0 0 300 150" role="img" aria-label="The network: inputs, hidden layers and output, edges coloured by weight."></svg>
+      <p id="verdict" class="verdict small"></p>
+    </div>
+  </div>
+  <div class="scrub">
+    <button id="play" class="primary">▶ play</button>
+    <input id="t" type="range" min="0" max="4" step="0.001" value="0" aria-label="stage">
+  </div>
+  <div id="stages" class="btns"></div>
+  <p id="caption" class="caption"></p>
+  <div class="btns"><span class="lbl">data</span><span id="ds"><button class="chip" data-v="xor">xor</button><button class="chip on" data-v="ring">ring</button><button class="chip" data-v="moons">moons</button><button class="chip" data-v="spiral">earphones</button></span></div>
+  <div class="btns"><span class="lbl">bend</span><span id="act"><button class="chip on" data-v="tanh">tanh</button><button class="chip" data-v="relu">relu</button></span>
+    <span class="lbl">layers</span><span id="layers"><button class="chip on" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button></span>
+    <span class="lbl">neurons</span><span id="width"><button class="chip" data-v="2">2</button><button class="chip on" data-v="3">3</button></span></div>
+  <div class="btns"><button id="train" class="primary">▶ train</button><button id="untrain">random weights</button><button id="shuffle">new start</button><label class="chk"><input id="paint" type="checkbox"> paint the answer</label><span id="metrics" class="small mono"></span></div>
+  <figcaption>Press <b>▶ play</b>, or click a step. On the flat view, the dashed lines are where each hidden neuron switches sign (z = 0), and the solid line is the cut pulled back onto the flat paper. Every change of the chips trains a fresh network until it separates the dots. To watch it learn from scratch, press <b>random weights</b> and then <b>▶ train</b>. Sizes between steps are rescaled to fit the view.</figcaption>
+  <details class="panel" data-mat="sheet">
+    <summary>▦ Numbers</summary>
+    <p class="small">Every weight of the network above, live while it trains. Each row of a W is one neuron.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="sheet">
+    <summary>∑ Math</summary>
+    <p>A network with one hidden layer of three neurons, and the current first layer:</p>
+    $$\mathbf{h} = f(W_1\mathbf{x} + \mathbf{b}_1) \in \mathbb{R}^3, \qquad \text{output} = \mathbf{w}_2\cdot\mathbf{h} + c \;\begin{cases} > 0 & \text{red} \\ < 0 & \text{teal}\end{cases}$$
+    <div class="texlive" id="sheet-tex"></div>
+    <p>The points where the output is exactly 0 form the plane \(\mathbf{w}_2\cdot\mathbf{h} + c = 0\) in the 3D space of \(\mathbf{h}\). Pulled back to the paper, \(\{\mathbf{x} : \mathbf{w}_2\cdot f(W_1\mathbf{x} + \mathbf{b}_1) + c = 0\}\) is the curved boundary on the flat view.</p>
+  </details>
+  <details class="panel py" data-py="sheet">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected from the demo: X, y (the dots), act, layers, width (the chips above)
+X, y = np.array(X), np.array(y, dtype=float)
+sizes = [2] + [width] * layers + [1]
+f = np.tanh if act == "tanh" else (lambda z: np.maximum(0, z))
+df = (lambda a: 1 - a ** 2) if act == "tanh" else (lambda a: (a > 0).astype(float))
+
+rng = np.random.default_rng(42)
+W = [rng.normal(size=(o, i)) * np.sqrt(1 / i) for i, o in zip(sizes[:-1], sizes[1:])]
+b = [np.zeros(o) for o in sizes[1:]]
+
+lr = 0.5
+for step in range(4001):
+    A = [X]                                         # the paper's position after each layer
+    for l in range(len(W) - 1):
+        A.append(f(A[-1] @ W[l].T + b[l]))
+    p = 1 / (1 + np.exp(-(A[-1] @ W[-1].T + b[-1])[:, 0]))
+    acc = np.mean((p >= 0.5) == y)
+    if step % 500 == 0:
+        print(f"step {step:4d}   accuracy {acc:.0%}")
+    if acc == 1:
+        print(f"separated at step {step}")
+        break
+    delta = (p - y)[:, None] / len(y)               # backprop, as in part 1
+    for l in reversed(range(len(W))):
+        gW, gb = delta.T @ A[l], delta.sum(0)
+        if l > 0:
+            delta = (delta @ W[l]) * df(A[l])
+        W[l] -= lr * gW
+        b[l] -= lr * gb
+
+for l in range(len(W)):
+    show(f"W{l + 1}", W[l])
+    show(f"b{l + 1}", b[l])
+export = {"W": [w.tolist() for w in W], "b": [v.tolist() for v in b]}   # the sheet uses these
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Look at the flat view next to the 3D one. The curvy boundary around the red middle isn't something the network drew. It's the flat cut, seen from the paper's point of view. <strong>Curved boundaries are straight cuts through bent paper.</strong></p>
+
+<hr>
+
+<h2 id="which-networks-can-untangle-it">Which networks can untangle it?</h2>
+<p>So which shapes of network can do which jobs? Rather than argue, let's try them all. Each tile below is a separate small network, trained from the same random start on the <b id="cmp-data">ring</b> data until it separates the dots (at most 1500 steps). Click a tile to load it into the sheet above.</p>
+
+<figure class="demo wide" id="cmp-fig">
+  <div class="demo-label">Demo 4 · twelve networks, one dataset</div>
+  <div id="compare"></div>
+  <figcaption>Rows: the bend and the number of neurons per layer. Each tile: the network's answer on the flat paper. Change the dataset or press <b>new start</b> above, and all twelve retrain.</figcaption>
+</figure>
+
+<p>A few things to look for:</p>
+<ul>
+  <li><strong>Two tanh neurons per layer, on the ring.</strong> With two neurons the paper never leaves the plane, and the matrix and tanh can stretch and bend it but never tear it or pass it through itself. So the teal ring stays wrapped around the red middle, however many layers you add, and no straight line can cut the middle out. The network is stuck squeezing the paper and hoping, and the tiles show it: high accuracy, but not 100%.</li>
+  <li><strong>Three neurons.</strong> Now the middle can be lifted out of the plane, and one layer is enough.</li>
+  <li><strong>ReLU with two neurons</strong> plays by different rules: flattening the paper onto a crease <em>can</em> put two points in the same place, so the "no tearing" argument doesn't apply. On the ring it doesn't help, though: it does even worse than tanh, because once paper is flattened, that information is gone for every later layer.</li>
+</ul>
+<p>This is a big reason hidden layers in real networks are usually <em>wider</em> than their input: room to lift the paper and pull things apart.</p>
+
+<hr>
+
+<h2 id="paper-snowflakes-depth-is-folding">Paper snowflakes: depth is folding</h2>
+<p>Remember the |z| bend from Demo 2: it laid one half of the paper exactly on top of the other. That's a fold, and a fold is just one ReLU neuron plus a <em>skip connection</em> that adds the input back:</p>
+$$\mathbf{x} \;\leftarrow\; \mathbf{x} + 2\,\operatorname{relu}(c - \mathbf{n}\cdot\mathbf{x})\,\mathbf{n}$$
+<p>Points on the kept side of the line \(\mathbf{n}\cdot\mathbf{x} = c\) don't move; points on the other side are mirrored over it. Now do what every kid does in December: fold the paper a few times, make <strong>one straight cut</strong>, and unfold. Each fold is a layer, and the cut is the output neuron.</p>
+
+<figure class="demo wide" id="snow-fig">
+  <div class="demo-label">Demo 5 · fold, cut once, unfold ✂</div>
+  <div class="grid2">
+    <div><div class="small center">folded (darker = more layers of paper)</div><canvas id="snow-fold" class="plane sq" aria-label="The folded paper stack with the cut line. Drag the two white handles to move the cut."></canvas><div id="snow-mode" class="small center"></div></div>
+    <div><div class="small center">unfolded: what one cut gives you</div><canvas id="snow-open" class="plane sq" aria-label="The unfolded paper: the kept piece in red, creases in grey, the goal shape dashed."></canvas></div>
+  </div>
+  <div class="btns"><span class="lbl">goal</span><span id="snow-target"><button class="chip" data-t="star">star</button><button class="chip" data-t="diamond">diamond</button><button class="chip" data-t="square">square</button><button class="chip" data-t="free">none</button></span>
+    <button id="snow-solve">show me how</button></div>
+  <div class="btns"><button id="snow-fold-btn">+ fold</button><button id="snow-undo">undo fold</button><button id="snow-reset">unfold all</button><button id="snow-print" class="primary">🖨 print it</button></div>
+  <p id="snow-info" class="readout small"></p>
+  <figcaption>Drag the ✂ line's white handles on the folded paper, and watch the unfolded shape change everywhere at once. Press <b>+ fold</b>, then drag a line across the folded paper to fold it again (the smaller flap goes over). Pick a goal and try to match its dashed outline, or press <b>show me how</b>. <b>🖨 print it</b> gives you the crease pattern to fold real paper: fold in order, cut once along the red line, unfold. Your current folds are in the page's link, so you can share them.</figcaption>
+  <details class="panel" data-mat="snow">
+    <summary>▦ Numbers</summary>
+    <p class="small">The network you just built by folding: one neuron per fold, plus the cut.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="snow">
+    <summary>∑ Math</summary>
+    <div class="texlive" id="snow-tex"></div>
+    <p>A fold maps the plane onto one side of a line and never stretches it: distances along the paper are kept. After \(k\) folds, up to \(2^k\) layers of paper lie under the scissors, so one straight cut becomes up to \(2^k\) edges once unfolded. The <em>fold-and-cut theorem</em> (Demaine, Demaine and Lubiw, 1998, and Bern et al.) says this is enough for <strong>any</strong> shape with straight sides: some sequence of folds lines up all its edges for one single cut.</p>
+  </details>
+  <details class="panel py" data-py="snow">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+relu = lambda z: np.maximum(0, z)
+
+# injected from the demo: folds = [[n1, n2, c], ...] and cut = [w1, w2, c]
+n = 400
+xs = np.linspace(-1, 1, n)
+P = np.stack(np.meshgrid(xs, xs), -1).reshape(-1, 2)    # every point of the paper
+
+X = P.copy()
+for n1, n2, c in folds:                       # one layer per fold: a ReLU plus a skip connection
+    nv = np.array([n1, n2])
+    X = X + 2 * relu(c - X @ nv)[:, None] * nv
+
+w1, w2, c = cut
+keep = (X @ np.array([w1, w2]) - c) > 0       # the output neuron: one straight cut
+print(f"{len(folds)} folds, the piece is {keep.mean():.1%} of the paper\n")
+
+img = keep.reshape(n, n)[::-1]                # rows from top to bottom
+for row in img[::20]:
+    print("".join("█" if v else "·" for v in row[::10]))
+
+if folds:
+    show("folds (one ReLU neuron each)", np.array(folds), cols=["n1", "n2", "c"])
+show("cut (the output neuron)", np.array(cut), cols=["w1", "w2", "c"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Four folds, four neurons, one cut, and you get an eight-pointed star with sixteen straight edges. Getting those sixteen edges with a single layer would take sixteen neurons, one per edge. <strong>Each layer of folding doubles what the next layer can do.</strong> That's the deepest reason depth matters, and the next demo counts it. (Want to write the folds yourself? It's step 3 of the <a href="../folds.workshop/#/fold/3">Fold the paper</a> workshop.)</p>
+
+<hr>
+
+<h2 id="counting-the-pieces-wide-vs-deep">Counting the pieces: wide vs deep</h2>
+<p>Here's another way to see a ReLU network: it chops the paper into flat pieces, and on each piece it's just a plain matrix. A crease starts wherever any neuron switches on or off. So a good measure of what a network can express is <em>how many pieces</em> it can make. Let's give two networks the same budget of neurons: one spends it all in one wide layer, the other stacks it in layers.</p>
+
+<figure class="demo wide" id="reg-fig">
+  <div class="demo-label">Demo 6 · same neurons, different shapes</div>
+  <div class="grid2">
+    <div><div class="small center">wide: one layer</div><canvas id="reg-wide" class="plane sq" aria-label="Pieces of a one-layer ReLU network."></canvas><div id="reg-wide-o" class="small center mono"></div></div>
+    <div><div class="small center">deep: stacked layers</div><canvas id="reg-deep" class="plane sq" aria-label="Pieces of a deep ReLU network."></canvas><div id="reg-deep-o" class="small center mono"></div></div>
+  </div>
+  <div class="sl"><span>neurons</span><input id="reg-budget" type="range" min="4" max="16" step="4" value="12"><output id="reg-budget-o">12</output></div>
+  <div class="btns"><span class="lbl">deep one</span><span id="reg-mode"><button class="chip on" data-v="random">random weights</button><button class="chip" data-v="tent">folded by hand</button></span>
+    <span id="reg-depth"><span class="lbl">layers</span><button class="chip" data-v="2">2</button><button class="chip on" data-v="3">3</button><button class="chip" data-v="4">4</button></span>
+    <button id="reg-seed">new random weights</button></div>
+  <figcaption>Each colour patch is one flat piece; dark lines are creases. Slide <b>neurons</b> to grow the budget, then switch the deep network to <b>folded by hand</b>: every layer folds the paper in half both ways.</figcaption>
+  <details class="panel" data-math="reg">
+    <summary>∑ Math</summary>
+    <p>One layer of \(B\) ReLU neurons on a 2-D input draws \(B\) straight lines, and \(B\) lines cut the plane into at most</p>
+    $$1 + B + \binom{B}{2} = 1 + B + \frac{B(B-1)}{2}$$
+    <p>pieces, which grows like \(B^2\). Folding by hand with 4 neurons per layer, \(k\) layers give \((2^k)^2 = 4^k\) pieces, which grows <em>exponentially</em>: at \(B = 16\) that's \(256\) against at most \(137\). (Montúfar, Pascanu, Cho and Bengio, 2014, proved deep ReLU networks can have exponentially more pieces than shallow ones of the same size.)</p>
+  </details>
+  <details class="panel py" data-py="reg">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+rng = np.random.default_rng(3)
+xs = np.linspace(-2, 2, 251)
+P = np.stack(np.meshgrid(xs, xs), -1).reshape(-1, 2)
+
+def count_pieces(widths):
+    """random ReLU net; two points are on the same flat piece iff the same neurons are on"""
+    A, pattern = P, []
+    for w in widths:
+        W = rng.normal(size=(w, A.shape[1])) * np.sqrt(2 / A.shape[1])
+        b = rng.uniform(-0.8, 0.8, size=w)
+        Z = A @ W.T + b
+        pattern.append(Z > 0)
+        A = np.maximum(0, Z)
+    on = np.concatenate(pattern, axis=1)          # one row of on/off bits per point
+    code = on @ (1 << np.arange(on.shape[1]))     # each row of bits as one integer
+    return len(np.unique(code))
+
+for B in [4, 8, 12, 16]:
+    print(f"{B:2d} neurons   wide: {count_pieces([B]):4d}   4 layers of {B // 4}: {count_pieces([B // 4] * 4):4d}"
+          f"   most possible with 1 layer: {1 + B + B * (B - 1) // 2}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two honest surprises. With few neurons, wide wins: folding needs a few layers before it pays off. And with <em>random</em> weights, the deep network makes even <em>fewer</em> pieces than the wide one: most of its folds land in places that don't multiply anything. Depth gives the <em>potential</em> for exponentially many pieces; whether a network uses it depends on its weights, and that's training's job.</p>
+
+<hr>
+
+<h2 id="shadows-of-higher-dimensions">Shadows of higher dimensions</h2>
+<p>Real layers don't have three neurons, they have hundreds or thousands, so the paper lives in a space we can't picture. What we <em>can</em> do is look at its shadow: project it down to 2-D, the way the sun projects you onto the pavement. Below, a network with two layers of 8 neurons was trained on the earphones. Its paper lives in 8 dimensions, and the shadow slowly turns.</p>
+
+<figure class="demo" id="tour-fig">
+  <div class="demo-label">Demo 7 · an 8-dimensional sheet, by its shadow</div>
+  <canvas id="tour-cv" class="plane tour" aria-label="A rotating 2D shadow of the paper inside an 8-dimensional hidden layer."></canvas>
+  <div class="btns"><span class="lbl">look at</span><span id="tour-layer"><button class="chip" data-v="0">input</button><button class="chip" data-v="1">layer 1</button><button class="chip on" data-v="2">layer 2</button></span>
+    <button id="tour-play">❚❚ pause</button><button id="tour-out">the output's view</button></div>
+  <p id="tour-info" class="small mono"></p>
+  <figcaption>Most shadows look tangled, because the paper overlaps itself when squashed flat. Press <b>the output's view</b>: it turns the shadow so the output neuron's weights point right, and the dashed line is the cut.</figcaption>
+</figure>
+
+<p>From most angles the cables still look tangled. That's what makes high-dimensional data hard to inspect. But from the one direction the output neuron looks along, red and teal fall on opposite sides of a line. The network didn't untangle the cables in every view, only in the one view that matters.</p>
+
+<hr>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+<ul>
+  <li><strong>Skip connections are everywhere.</strong> Our folds added the input back (\(\mathbf{x} + \ldots\)). So does every block of a ResNet and every layer of a Transformer: each layer nudges the paper rather than replacing it, which keeps deep stacks trainable.</li>
+  <li><strong>Language models move paper too.</strong> Inside an LLM, every word is a point in a space of thousands of dimensions, and each layer moves it. Words that need different next words get pulled apart, just like our cables.</li>
+  <li><strong>The manifold idea.</strong> Real data (photos, sounds) is believed to lie on thin, crumpled sheets inside huge spaces. A network's job is to uncrumple the sheet until the classes are easy to cut apart.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<div class="tablewrap"><table>
+  <tr><th>move</th><th>formula</th><th>what it does to the paper</th></tr>
+  <tr><td>linear</td><td>\(W\mathbf{x} + \mathbf{b}\)</td><td>stretch, rotate, shear, slide; straight lines stay straight; \(\det W\) scales area, \(0\) flattens</td></tr>
+  <tr><td>lift</td><td>\(W \in \mathbb{R}^{3\times 2}\)</td><td>places the flat paper into 3D, tilted</td></tr>
+  <tr><td>tanh</td><td>\(\tanh(z_i)\)</td><td>bends, squeezes everything into a cube</td></tr>
+  <tr><td>ReLU</td><td>\(\max(0, z_i)\)</td><td>presses paper flat onto a wall: one straight crease per neuron (on its input)</td></tr>
+  <tr><td>fold</td><td>\(\mathbf{x} + 2\,\operatorname{relu}(c - \mathbf{n}\cdot\mathbf{x})\,\mathbf{n}\)</td><td>mirrors one side of a line onto the other; \(k\) folds stack \(2^k\) layers</td></tr>
+  <tr><td>cut</td><td>\(\mathbf{w}\cdot\mathbf{h} + c > 0\)</td><td>one flat plane; looks curved when pulled back onto the paper</td></tr>
+  <tr><td>pieces</td><td>\(1 + B + \binom{B}{2}\) vs \(4^k\)</td><td>one layer of \(B\) vs \(k\) folding layers</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>A neural network never draws a curve. Each layer stretches the paper with a matrix and bends or folds it with an activation, and the output neuron makes one straight cut. Every curvy boundary you have ever seen around a cluster of dots is that cut, seen from the paper's point of view. More neurons per layer give the paper room to move around; more layers let it fold onto itself, and every fold doubles what the next cut can do.</p>
+<p><strong>Ready to fold one yourself?</strong> Print a snowflake from Demo 5 and cut it, then build it yourself in the <a href="../folds.workshop/">Fold the paper</a> workshop: write the fold, the cut and the piece counter in Python, solve the star puzzle, and measure how wide a network must be to untangle the ring.</p>
+<p>If you want to go further: Chris Olah's essay "Neural Networks, Manifolds, and Topology" is the classic on this way of seeing networks, and Erik Demaine's fold-and-cut page has many more shapes to cut from one fold. Happy folding! 🗞️✂️✨</p>
+
+<p class="colophon">Everything on this page runs in your browser: the 3D sheet with WebGL2, the training in plain JavaScript, and the 🐍 drawers with <a href="https://pyodide.org">Pyodide</a>.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/w/nn.workshop/"><small>← previous</small>Build a neural network, step by step</a><a class="next" href="/w/folds.workshop/"><small>next →</small>Fold the paper, step by step</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#bend-then-cut">Bend the paper, then cut</a></li><li><a href="#a-matrix-is-what-it-does-to-the-grid">A matrix is what it does to the grid</a></li><li><a href="#the-bend-where-straight-lines-stop-being-straight">The bend: where straight lines stop being straight</a></li><li><a href="#lifting-the-paper-three-neurons-three-dimensions">Lifting the paper: three neurons, three dimensions</a></li><li><a href="#which-networks-can-untangle-it">Which networks can untangle it?</a></li><li><a href="#paper-snowflakes-depth-is-folding">Paper snowflakes: depth is folding</a></li><li><a href="#counting-the-pieces-wide-vs-deep">Counting the pieces: wide vs deep</a></li><li><a href="#shadows-of-higher-dimensions">Shadows of higher dimensions</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Folding space</a></div>
+      <nav id="TableOfContents"><ul><li><a href="#bend-then-cut">Bend the paper, then cut</a></li><li><a href="#a-matrix-is-what-it-does-to-the-grid">A matrix is what it does to the grid</a></li><li><a href="#the-bend-where-straight-lines-stop-being-straight">The bend: where straight lines stop being straight</a></li><li><a href="#lifting-the-paper-three-neurons-three-dimensions">Lifting the paper: three neurons, three dimensions</a></li><li><a href="#which-networks-can-untangle-it">Which networks can untangle it?</a></li><li><a href="#paper-snowflakes-depth-is-folding">Paper snowflakes: depth is folding</a></li><li><a href="#counting-the-pieces-wide-vs-deep">Counting the pieces: wide vs deep</a></li><li><a href="#shadows-of-higher-dimensions">Shadows of higher dimensions</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.folds%2F&amp;text=Folding&#43;space" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.folds%2F&amp;t=Folding&#43;space" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.folds%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Folding&#43;space&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.folds%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/neural.folds/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

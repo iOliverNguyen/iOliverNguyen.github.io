@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What&#39;s inside a model file? | Oliver Nguyen</title>
+  <meta name="description" content="Open a tiny GPT file byte by byte, cut pieces out of it, squeeze its numbers, then X-ray any .safetensors or .gguf file on your own disk.">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/model.inside/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="What&#39;s inside a model file?">
+  <meta property="og:description" content="Open a tiny GPT file byte by byte, cut pieces out of it, squeeze its numbers, then X-ray any .safetensors or .gguf file on your own disk.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/model.inside/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base-white_hu_49a8fc8bff239054.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="What&#39;s inside a model file?">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-03T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-03T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base-white_hu_49a8fc8bff239054.png">
+  <meta name="twitter:title" content="What&#39;s inside a model file?">
+  <meta name="twitter:description" content="Open a tiny GPT file byte by byte, cut pieces out of it, squeeze its numbers, then X-ray any .safetensors or .gguf file on your own disk.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-12-03T00:00:00Z","datePublished":"2026-12-03T00:00:00Z","description":"Open a tiny GPT file byte by byte, cut pieces out of it, squeeze its numbers, then X-ray any .safetensors or .gguf file on your own disk.","headline":"What's inside a model file?","image":"https://olivernguyen.io/og/base-white_hu_49a8fc8bff239054.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/model.inside/","url":"https://olivernguyen.io/w/model.inside/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <!-- the tiny model's engine and data, shared with the previous article -->
+<script defer src="../tiny.gpt/kit.js"></script>
+<script defer src="../tiny.gpt/tokenizer.js"></script>
+<script defer src="../tiny.gpt/safetensors.js"></script>
+<script defer src="../tiny.gpt/model.js"></script>
+<script defer src="../tiny.gpt/data.js"></script>
+<script defer src="../tiny.gpt/judge.js"></script>
+<script defer src="../tiny.gpt/pretrained.js"></script>
+<!-- this article -->
+<script defer src="st.js"></script>
+<script defer src="gguf.js"></script>
+<script defer src="anatomy.js"></script>
+<script defer src="headers.js"></script>
+<script defer src="quant.js"></script>
+<script defer src="surgery.js"></script>
+<script defer src="/lib/ia/figure.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="/lib/ia/challenge.js" data-store="mi"></script>
+<script defer src="app.js"></script>
+<script defer src="s1.js"></script>
+<script defer src="s3.js"></script>
+<script defer src="lab.js"></script>
+<script defer src="xray.js"></script>
+<script defer src="challenges.js"></script>
+<script defer src="init.js"></script>
+<script defer src="/lib/ia/py.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links"><a href="/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        What&#39;s inside a model file? 🔬
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-03" itemprop="datePublished">2026-12-03</time>
+          &nbsp;·&nbsp; ~30 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">You've downloaded a file called <code>Llama-3.1-8B-Instruct-Q4_K_M.gguf</code>. It's 4.9 gigabytes. What is it? A program? A database of everything on the internet? A tiny brain in a jar? Everyone talks about "the model", and almost nobody says what's actually in the file.</p>
+<p class="hook">In the <a href="../tiny.gpt/">last article</a> we trained a tiny GPT that invents names of frogs and snakes, then pressed <strong>Download</strong> and got a 430 KB file. Let's open it. Byte by byte, then tensor by tensor, then with a scalpel. Then we'll open the big one, and see it's the same kind of thing.</p>
+
+<p class="small">Every figure is live. The drawers under it show <strong>▦ Numbers</strong> (the values), <strong>∑ Math</strong> (the formulas) and <strong>🐍 Python</strong> (NumPy, running in your browser). Most also have an optional <strong>🎯 Challenge</strong>, checked as you play. Nothing here uploads your files.</p>
+
+<hr>
+
+<h2 id="program-and-numbers">A small program, a big file of numbers</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 200" role="img" aria-label="A short program and a big file of numbers go into a loop that produces names one letter at a time.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+  <marker id="ahr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <rect x="10" y="20" width="170" height="62" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="95" y="44" text-anchor="middle" font-weight="600">the program</text>
+    <text x="95" y="64" text-anchor="middle" fill="#6b6b6b" font-size="11.5">~100 lines: multiply,</text>
+    <text x="95" y="77" text-anchor="middle" fill="#6b6b6b" font-size="11.5">add, normalise, softmax</text>
+    <rect x="10" y="104" width="170" height="80" rx="8" fill="#fff" stroke="#cc2a41" stroke-width="2"/>
+    <text x="95" y="128" text-anchor="middle" font-weight="600">the numbers</text>
+    <text x="95" y="146" text-anchor="middle" fill="#6b6b6b" font-size="11.5">model.safetensors</text>
+    <g fill="#cc2a41"><rect x="34" y="156" width="10" height="10" rx="2"/><rect x="48" y="156" width="10" height="10" rx="2" opacity="0.6"/><rect x="62" y="156" width="10" height="10" rx="2" opacity="0.3"/><rect x="76" y="156" width="10" height="10" rx="2" fill="#567c77"/><rect x="90" y="156" width="10" height="10" rx="2" fill="#567c77" opacity="0.5"/><rect x="104" y="156" width="10" height="10" rx="2" opacity="0.8"/><rect x="118" y="156" width="10" height="10" rx="2" fill="#567c77" opacity="0.8"/><rect x="132" y="156" width="10" height="10" rx="2" opacity="0.4"/><rect x="146" y="156" width="10" height="10" rx="2" fill="#567c77" opacity="0.3"/></g>
+    <line x1="182" y1="52" x2="257.3" y2="89.7" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <line x1="182" y1="144" x2="257.1" y2="113.9" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="266" y="70" width="150" height="62" rx="10" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="341" y="96" text-anchor="middle" font-weight="600">run it</text>
+    <text x="341" y="116" text-anchor="middle" fill="#6b6b6b" font-size="11.5">next-letter guess</text>
+    <path d="M341,134 C341,182 456.4,182 467.1,143.7 L468.3,139.4" fill="none" stroke="#cc2a41" stroke-width="1.6" marker-end="url(#ahr)"/>
+    <text x="405" y="194" text-anchor="middle" fill="#cc2a41" font-size="11.5">append it, run again</text>
+    <line x1="418" y1="101" x2="460.8" y2="101" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="474" y="96" font-size="14">🐸 slender</text>
+    <text x="474" y="116" font-size="14">bush frog</text>
+  </g>
+</svg>
+</figure>
+
+<p>A <strong>model is three things</strong>. A short <strong>program</strong> that says what arithmetic to do. A big file of <strong>numbers</strong> (the weights) that says what to do it with. And a <strong>loop</strong> that runs the program over and over, one token at a time. The file you download is only the middle box. Everything in this article is about that box: what's in it, how it's laid out, what happens when you change it, and why its size decides whether it runs on your laptop.</p>
+
+<h2 id="a-model-you-can-hold-in-8-bytes-weights">A model you can hold in 8 bytes: weights</h2>
+
+<p>Let's start with the smallest model there is. Say you measured how far some frogs jump, and you want to guess the jump of a frog you haven't measured. Draw a straight line through the points: <code>jump = w × length + b</code>. The line is the program. <span class="red">w</span> and <span class="red">b</span> are the weights. That's the whole model.</p>
+
+<figure class="demo wide" id="line">
+  <div class="demo-label">Demo 1 · A model in 8 bytes</div>
+  <div class="grid-plane">
+    <canvas class="line" id="line-cv" tabindex="0" aria-label="A line through made-up frog points. Drag its two handles, or use the arrow keys."></canvas>
+    <div>
+      <div class="small">The model file: two 32-bit numbers, 4 bytes each.</div>
+      <div class="bytes" id="line-bytes"></div>
+      <div class="readout small" id="line-out"></div>
+      <div class="btns"><button id="line-reset">↺ original</button><button id="line-save">💾 save as a file</button></div>
+    </div>
+  </div>
+  <figcaption>Drag the red handles to fit the line, and watch the 8 bytes change. Then type into a byte (try changing the last byte of <b>w</b> from <code>3e</code> to <code>bf</code>) and watch the line jump. The points are made up.</figcaption>
+  <details class="panel" data-mat="line">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="line">
+    <summary>∑ Math</summary>
+    <p>The program is one line; the file holds only its two numbers:</p>
+    <div class="texlive" id="line-tex"></div>
+  </details>
+  <details class="panel py" data-py="line">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import struct
+
+data = bytes.fromhex(HEX)          # the 8 bytes above
+w, b = struct.unpack('<ff', data)  # '<' = little-endian, 'f' = one 32-bit float
+print('the file:', data.hex(' '))
+print(f'w = {w:.4f}, b = {b:.4f}')
+print(f'a 5 cm frog jumps {w * 5 + b:.2f} m')
+
+# a different model is just different numbers. try w = -w
+export = {"w": w, "b": b}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Notice what's <em>not</em> in the file: the formula. The 8 bytes don't say "multiply the length by the first number and add the second". The program knows that. <strong>The file only makes sense to a program that already knows what the numbers are for.</strong> Hold on to that, it comes back in a big way later.</p>
+
+<p>Why did the line jump so far when you changed one byte? Because those 4 bytes aren't a plain integer. They're a <em>floating-point</em> number, and different bytes mean very different things.</p>
+
+<h2 id="a-number-is-four-bytes-floats">A number is four bytes: floats</h2>
+
+<p>A 32-bit float is scientific notation in binary: one bit for the <strong>sign</strong>, eight bits for an <strong>exponent</strong> (which power of 2), and 23 bits for the <strong>fraction</strong> (the digits). The last byte you edited held the sign and most of the exponent, which is why the line flipped and leapt.</p>
+
+<figure class="demo" id="float">
+  <div class="demo-label">Demo 2 · One number, bit by bit</div>
+  <div class="btns" id="fl-fmt"><span class="lbl">format</span><button class="chip on" data-f="f32">f32 · 4 bytes</button><button class="chip" data-f="f16">f16 · 2 bytes</button><button class="chip" data-f="bf16">bf16 · 2 bytes</button></div>
+  <div class="btns" id="fl-pick"><span class="lbl">number</span><input class="num" id="fl-in" aria-label="number to store"><button class="chip" data-v="w">w from above</button><button class="chip" data-v="0.1">0.1</button><button class="chip" data-v="0.0001">0.0001</button><button class="chip" data-v="70000">70000</button></div>
+  <div class="bits" id="fl-bits"></div>
+  <div class="parts" id="fl-parts"></div>
+  <div class="readout small" id="fl-out"></div>
+  <figcaption>Click any bit to flip it. Then switch to <b>f16</b> and <b>bf16</b>: the same number in half the bytes. Which one can still store 70000? Which one keeps more digits of 0.1?</figcaption>
+  <details class="panel" data-math="float">
+    <summary>∑ Math</summary>
+    <p>For a normal number with sign bit \(s\), exponent bits \(E\) and fraction bits \(M\):</p>
+    <div class="texlive" id="fl-tex"></div>
+    <p>f32 has 8 exponent bits (bias 127) and 23 fraction bits. f16 has 5 and 10 (bias 15), so it runs out at 65504. bf16 keeps f32's 8 exponent bits and only 7 fraction bits: the same range as f32, with about 2 to 3 decimal digits.</p>
+  </details>
+  <details class="panel py" data-py="float">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+for name, t, u in [("f32", np.float32, np.uint32), ("f16", np.float16, np.uint16)]:
+    v = t(x)                          # round x to this format
+    bits = format(int(v.view(u)), '0%db' % (8 * v.nbytes))
+    print(f"{name}: {bits}  ->  {float(v)!r}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two lessons for later. First, <strong>a model's size is mostly "how many numbers × how many bytes each"</strong>. Second, the bytes per number is a choice. Most big models are shared as <strong>bf16</strong>: half the size of f32, the same range, fewer digits. Neural networks turn out to need the range much more than the digits.</p>
+
+<h2 id="opening-your-frog-namer-the-header-and-the-body">Opening your frog-namer: the header and the body</h2>
+
+<p>Now the real thing. Here's the frog-namer from the last article, as the exact file <strong>Download</strong> gives you: a <code>.safetensors</code> file. It has three parts, laid out end to end.</p>
+
+<figure class="demo wide" id="file">
+  <div class="demo-top"><div class="demo-label">Demo 3 · The file, end to end</div><span class="mchip"></span></div>
+  <div class="filebar" id="file-bar" role="group" aria-label="The file's parts, sized by bytes. Click one to inspect it."></div>
+  <div class="filebar-lab"><span>byte 0</span><span>← header · every tensor's bytes →</span><span>end</span></div>
+  <div class="readout small" id="file-sum"></div>
+  <p class="note" id="file-info"></p>
+  <div class="hex" id="file-hex" aria-label="hex dump"></div>
+  <div class="jsonbox" id="file-json" hidden></div>
+  <div class="btns"><label class="filepick">📂 open my own frog-namer<input type="file" id="file-pick" accept=".safetensors"></label><button id="file-default">↺ pretrained</button><span class="small" id="file-msg"></span></div>
+  <figcaption>Click the parts of the bar: the first 8 bytes, the header, then any tensor. In the header, click a tensor's line to jump to its bytes. If you trained your own model in the <a href="../tiny.gpt/">last article</a>, open its file and every demo below switches to it.</figcaption>
+  <details class="panel py" data-py="file">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import base64, json, struct
+import numpy as np
+
+data = base64.b64decode(FILE_B64)            # the whole file, as bytes
+n = struct.unpack('<Q', data[:8])[0]          # 1. eight bytes: the header's length
+header = json.loads(data[8:8 + n])            # 2. the header: plain JSON
+meta = header.pop('__metadata__')
+body = data[8 + n:]                           # 3. the body: nothing but numbers
+print(f'header {n} bytes, body {len(body)} bytes')
+print('config', meta['config'])
+
+W = {}
+for name, t in header.items():
+    a, b = t['data_offsets']
+    W[name] = np.frombuffer(body[a:b], dtype='<f4').reshape(t['shape'])
+print(len(W), 'tensors,', sum(x.size for x in W.values()), 'numbers')
+show('wte.weight, first rows', W['wte.weight'][:6], rows=json.loads(meta['vocab'])[:6])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>That's the entire format:</p>
+<ol>
+  <li><strong>8 bytes</strong>: one integer, the length of the header.</li>
+  <li><strong>The header</strong>: plain JSON text. Every tensor's name, its number type (<code>F32</code>), its shape, and which bytes of the body hold it. Plus <code>__metadata__</code>: free-form notes. Ours carries the vocabulary and the config, so the program knows how to read the rest.</li>
+  <li><strong>The body</strong>: raw numbers, back to back, 4 bytes each. No separators, no labels. Over 99% of the file.</li>
+</ol>
+<p>There's no code anywhere. No "if", no loop, no text about frogs. You could open a 16 GB Llama <code>.safetensors</code> the same way: read 8 bytes, read the JSON, and you know where every one of its eight billion numbers sits.</p>
+
+<h2 id="every-number-has-a-name-tensors">Every number has a name: tensors</h2>
+
+<p>A <strong>tensor</strong> is a named grid of numbers with a shape: a list (<code>[64]</code>), a table (<code>[64, 256]</code>), or more dimensions. The names aren't decoration. They're how the program finds the numbers for each step, so they follow a convention. Ours uses GPT-2's names on purpose, and you'll see why in the X-ray.</p>
+
+<figure class="demo wide" id="tensors">
+  <div class="demo-top"><div class="demo-label">Demo 4 · The tensors, by size</div><span class="mchip"></span></div>
+  <canvas id="tm-cv" tabindex="0" aria-label="Treemap of the model's tensors"></canvas>
+  <div id="tm-legend"></div>
+  <div class="stripwrap"><div class="rowlab" id="tm-rowlab"></div><canvas id="tm-strip"></canvas></div>
+  <p class="note" id="tm-info"></p>
+  <figcaption>Each box is one tensor, sized by how many numbers it holds. Click one (or use the arrow keys) to see all its numbers as colours: <span class="red">red</span> positive, <span class="teal">teal</span> negative. Start with <code>wte.weight</code>: one row per token, with the emoji at the top.</figcaption>
+  <details class="panel" data-mat="tensor">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+</figure>
+
+<p>Read the names like an address. <code>h.0.attn.c_attn.weight</code> means: <strong>h</strong>idden layer <strong>0</strong>, <strong>attn</strong>ention, the matrix that makes queries, keys and values. Here's the whole map:</p>
+
+<div class="tablewrap"><table>
+  <tr><th>name</th><th>what it does</th><th>in the last article</th></tr>
+  <tr><td><code>wte</code></td><td>one row of 64 numbers per token</td><td>embeddings</td></tr>
+  <tr><td><code>wpe</code></td><td>one row per position in the name</td><td>embeddings</td></tr>
+  <tr><td><code>h.N.ln_1</code>, <code>ln_2</code></td><td>layer norm: rescale, then stretch and shift</td><td>the block</td></tr>
+  <tr><td><code>h.N.attn.c_attn</code></td><td>queries, keys and values, fused</td><td>attention</td></tr>
+  <tr><td><code>h.N.attn.c_proj</code></td><td>mixes the heads back together</td><td>attention</td></tr>
+  <tr><td><code>h.N.mlp.c_fc</code>, <code>c_proj</code></td><td>widen to 256, bend, squeeze back to 64</td><td>the block</td></tr>
+  <tr><td><code>ln_f</code>, <code>lm_head</code></td><td>final norm, then one score per token</td><td>softmax and the loss</td></tr>
+</table></div>
+
+<p>Two things to notice. The layers <code>h.0</code> and <code>h.1</code> have <strong>exactly the same tensors with the same shapes</strong>. A deeper model just has more of them. And the biggest boxes are the matrices inside each layer: <strong>most of a model is its layers</strong>, not its vocabulary. (In big models with 100K-token vocabularies, the embeddings get a lot bigger too.)</p>
+
+<h2 id="the-file-is-not-the-program-architecture">The file is not the program: architecture</h2>
+
+<p>Remember the 8-byte line: the file didn't contain the formula. Same here. The file says <code>h.0.attn.c_attn.weight</code> is a 64 × 192 grid. It doesn't say "cut each 64-number query into 4 heads of 16". That's in the program, and in the config the program reads. So let's lie to the program. Same bytes, different config.</p>
+
+<figure class="demo wide" id="config">
+  <div class="demo-top"><div class="demo-label">Demo 5 · Same bytes, different program</div><span class="mchip"></span></div>
+  <div id="cfg-ctl"></div>
+  <p class="note" id="cfg-note"></p>
+  <div class="cmp2"><div id="cfg-a"></div><div id="cfg-b"></div></div>
+  <figcaption>Pick a different number of heads, or run fewer layers, or swap their order. Every tensor still fits, so nothing crashes. Does it still make frogs? <b>loss</b> is the average surprise on 400 real names it never trained on (lower is better); <b>style match</b> is how often a simple letter-pattern check guesses the type you asked for.</figcaption>
+  <details class="panel" data-math="cfg">
+    <summary>∑ Math</summary>
+    <p>The heads are just a way of cutting the same vector. With \(H\) heads, each query \(q\) of width \(d\) is split into \(H\) pieces, and each piece only compares with the matching piece of each key:</p>
+    <div class="texlive" id="cfg-tex"></div>
+    <p>Change \(H\) and the same 64 numbers get grouped differently, with a different \(\sqrt{d/H}\). The weights were trained for one particular cut.</p>
+  </details>
+  <details class="panel py" data-py="cfg">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+W = {k: np.array(v, dtype=np.float32).reshape(shapes[k]) for k, v in W.items()}
+d, L, V = cfg["d"], cfg["L"], cfg["V"]
+
+def ln(x, g, b):
+    m, v = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+    return (x - m) / np.sqrt(v + 1e-5) * g + b
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+
+def next_letter(ids, H):
+    T = len(ids)
+    x = W["wte.weight"][ids] + W["wpe.weight"][:T]
+    for l in range(L):
+        p = f"h.{l}."
+        qkv = ln(x, W[p+"ln_1.weight"], W[p+"ln_1.bias"]) @ W[p+"attn.c_attn.weight"] + W[p+"attn.c_attn.bias"]
+        q, k, v = np.split(qkv, 3, axis=-1)
+        hs = d // H                                  # <- the program decides this, not the file
+        q, k, v = (a.reshape(T, H, hs).transpose(1, 0, 2) for a in (q, k, v))
+        s = q @ k.transpose(0, 2, 1) / np.sqrt(hs) + np.triu(np.full((T, T), -1e9), 1)
+        a = np.exp(s - s.max(-1, keepdims=True)); a /= a.sum(-1, keepdims=True)
+        y = (a @ v).transpose(1, 0, 2).reshape(T, d)
+        x = x + y @ W[p+"attn.c_proj.weight"] + W[p+"attn.c_proj.bias"]
+        h = gelu(ln(x, W[p+"ln_2.weight"], W[p+"ln_2.bias"]) @ W[p+"mlp.c_fc.weight"] + W[p+"mlp.c_fc.bias"])
+        x = x + h @ W[p+"mlp.c_proj.weight"] + W[p+"mlp.c_proj.bias"]
+    logits = ln(x, W["ln_f.weight"], W["ln_f.bias"])[-1] @ W["lm_head.weight"] + W["lm_head.bias"]
+    p = np.exp(logits - logits.max()); return p / p.sum()
+
+prompt = ["🐸"] + list("slender bush ")
+ids = [vocab.index(c) for c in prompt]
+for H in sorted({cfg["H"], H_try}):
+    p = next_letter(ids, H)
+    top = np.argsort(-p)[:5]
+    print(f"H={H}: after '{''.join(prompt)}' ->", ", ".join(f"{vocab[i]!r} {p[i]:.2f}" for i in top))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>On the pretrained model, changing the number of heads turns the names into frog-flavoured mush, and swapping the two layers turns them into letter soup. Running only layer 0 is the surprise: the names get worse, but they're still names. The second layer polishes; it doesn't carry everything.</p>
+
+<p>This is why model files come with a config (<code>config.json</code> next to a Hugging Face model, or the metadata inside a GGUF), and why "this model needs a newer version of llama.cpp" happens: <strong>a model is only usable by a program that knows its architecture</strong>. The weights are meaningless on their own.</p>
+
+<h2 id="brain-surgery-what-each-part-does">Brain surgery: what each part does</h2>
+
+<p>If the numbers are all there is, we can find out what each part does by removing it. Neuroscientists wish they had it this easy. Each cut below edits a copy of the weights: zeroing one head's slice of <code>c_proj</code>, zeroing a whole attention or MLP output, wiping the position embeddings, or swapping two rows of <code>wte</code>.</p>
+
+<figure class="demo wide" id="surgery">
+  <div class="demo-top"><div class="demo-label">Demo 6 · Brain surgery</div><span class="mchip"></span></div>
+  <div id="sx-ctl"></div>
+  <div class="cmp2"><div id="sx-a"></div><div id="sx-b"></div></div>
+  <figcaption>Cut anything, and cuts add up. Which layer's MLP can it not live without? Which heads can it lose with barely a scratch? And what does <b>swap 🐸 ↔ 🐍 rows</b> do when you then ask for a 🐸?</figcaption>
+  <details class="panel" data-mat="sx">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="sx">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+W = {k: np.array(v, dtype=np.float32).reshape(shapes[k]) for k, v in W.items()}
+d, H = cfg["d"], cfg["H"]
+hs = d // H
+
+# head h of layer 0 writes into rows h*hs .. (h+1)*hs of c_proj: zero them to remove the head
+P = W["h.0.attn.c_proj.weight"].copy()
+h = 2
+P[h * hs:(h + 1) * hs, :] = 0
+print(f"zeroed {hs} rows of h.0.attn.c_proj.weight (head {h})")
+
+# or try your own surgery: scale the 🐸 row of the embeddings
+# E = W["wte.weight"].copy(); E[vocab.index("🐸")] *= 3
+export = {"h.0.attn.c_proj.weight": P}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Here's what the pretrained model does. Cut layer 0's MLP and the names collapse into runs of the same few letters, like <code>riarirrrrriarrrr</code>: the first layer carries the basic spelling. Cut layer 1's MLP or attention and the names get sloppier but stay recognisable. The heads in layer 0 matter more than the ones in layer 1. Small noise barely hurts it: the weights aren't fragile, precise values. That will matter in the next section.</p>
+
+<p>And the swap: <strong>the prompt lives in one row of 64 numbers</strong>. Swap the 🐸 and 🐍 rows and asking for a 🐸 gets you snakes, like <code>spotted ground boa</code>. The emoji is just a token, and everything the model "knows" about frogs-as-a-request is that row, plus the weights that learned to react to it.</p>
+
+<p class="small">Interpretability research does this kind of surgery for real on big models (it's called <em>ablation</em>). It's harder there, because ideas are smeared across many heads and layers, but the move is the same: change the numbers, watch the output.</p>
+
+<h2 id="squeezing-the-numbers-quantization">Squeezing the numbers: quantization</h2>
+
+<p>Noise didn't hurt much. So do we need 32 bits per number? This is <strong>quantization</strong>: store each weight in fewer bits. The simplest kind takes a block of 32 weights, finds the biggest one, and stores every weight as a small integer step of <code>biggest ÷ 7</code> (for 4 bits), plus that one scale. It's what llama.cpp's <code>Q4_0</code> does, and what the <code>Q4_K_M</code> in the Llama filename is a smarter version of.</p>
+
+<figure class="demo wide" id="quant">
+  <div class="demo-top"><div class="demo-label">Demo 7 · Fewer bits per number</div><span class="mchip"></span></div>
+  <div id="q-ctl"></div>
+  <div class="readout small" id="q-size"></div>
+  <div class="btns"><span class="lbl">block of</span><select id="q-tensor" aria-label="tensor"></select></div>
+  <canvas id="q-cv" aria-label="32 weights before and after"></canvas>
+  <div class="cmp2"><div id="q-res"></div><div><div class="rhead">every format</div><div id="q-chart"><p class="small">measuring…</p></div><p class="small">held-out loss (lower is better) and the size of the numbers</p></div></div>
+  <figcaption>Step from <b>f32</b> down to <b>int2</b> (or use the arrow keys). The top line is 32 real weights; the bottom line is where each one lands after rounding to the grid. Where do the names start to break?</figcaption>
+  <details class="panel" data-math="q">
+    <summary>∑ Math</summary>
+    <p>For a block of 32 weights and \(b\) bits: one scale \(s\), and each weight becomes an integer \(q\) between \(-(2^{b-1}-1)\) and \(2^{b-1}-1\). Here's the first weight of the block:</p>
+    <div class="texlive" id="q-tex"></div>
+    <p>The storage cost is \(b\) bits per weight plus 16 bits for \(s\) per 32 weights, so 4-bit costs 4.5 bits per weight. Biases and layer norms stay in f32: they're a tiny share of the bytes.</p>
+  </details>
+  <details class="panel py" data-py="q">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+w = np.array(block, dtype=np.float32)        # 32 real weights from the demo
+qmax = 2 ** (bits - 1) - 1                   # 4 bits -> integers -7 .. 7
+s = np.float16(np.abs(w).max() / qmax)       # one scale for the block, stored as f16
+q = np.clip(np.round(w / np.float32(s)), -qmax, qmax).astype(np.int8)
+back = q * np.float32(s)
+
+print(f"{tensor}, first 32 weights, {bits}-bit: scale {float(s):.5f}")
+print("stored integers:", q.tolist())
+print(f"mean |error| {np.abs(back - w).mean():.5f}  (weights average {np.abs(w).mean():.5f})")
+show("w", w[:12]); show("q", q[:12]); show("w after", back[:12])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>On the pretrained model, f16, bf16 and 8-bit give the same held-out loss as f32 (to three decimals), at a quarter of the size for 8-bit. 4-bit is only a little worse, and the names are still fine. At 3 bits the names start to break, and 2 bits is gibberish. Big models behave similarly, which is why 4-bit is the popular sweet spot for running them at home. (A tiny model isn't a perfect stand-in: big models have more redundancy, and the clever formats protect the weights that matter most.)</p>
+
+<p>That 4.9 GB Llama file from the top of the page? Its <code>Q4_K_M</code> uses about 4.9 bits per weight. In bf16, the same model is 16 GB.</p>
+
+<h2 id="the-x-ray-open-any-model">The X-ray: open any model</h2>
+
+<p>You've now seen everything a model file contains. So let's look inside the big ones. Drop any <code>.safetensors</code> or <code>.gguf</code> file from your disk, the 70 GB kind too. The page reads <strong>only the header</strong> (a few kilobytes to a few megabytes), so it's instant, and nothing is uploaded: it all happens in this tab. No model file handy? Pick one of ours; their headers were fetched from the real files.</p>
+
+<figure class="demo wide" id="xray">
+  <div class="demo-label">Demo 8 · The X-ray</div>
+  <div class="drop" id="xr-drop">
+    <p class="big">Drop a .safetensors or .gguf file here</p>
+    <p class="small">Read on your machine, header only. Nothing is uploaded. For a model split into shards, drop all the shards together.</p>
+    <div class="btns" style="justify-content:center"><label class="filepick">📂 choose a file<input type="file" id="xr-pick" multiple accept=".safetensors,.gguf,.json"></label></div>
+    <div class="btns" id="xr-chips"></div>
+    <div class="xr-msg" id="xr-msg"></div>
+  </div>
+  <div id="xr-sum"></div>
+  <div id="xr-warn"></div>
+  <div id="xr-legend"></div>
+  <div id="xr-maps">
+    <div class="maplab" id="xr-a-lab"></div>
+    <canvas id="xr-a" aria-label="treemap"></canvas>
+    <div id="xr-b-wrap">
+      <div class="maplab"><span id="xr-b-lab"></span></div>
+      <canvas id="xr-b" aria-label="treemap"></canvas>
+    </div>
+  </div>
+  <div class="tip" id="xr-tip" hidden></div>
+  <p class="note" id="xr-line"></p>
+  <div class="btns"><span class="lbl">next to it</span><select id="xr-vs" aria-label="compare with"></select><button id="xr-scale">⤢ draw both the same size</button></div>
+  <div id="xr-strip"></div>
+  <div id="xr-align-wrap"><div id="xr-align"></div></div>
+  <div id="xr-meta"></div>
+  <figcaption>Hover a box for its name, shape and size, and click to select it. Start with <b>GPT-2 small</b> next to the frog-namer: same names, same shapes, just bigger. Then try a Llama, and the mixture-of-experts Qwen. The URL updates, so you can share what you're looking at.</figcaption>
+  <details class="panel" data-mat="xray">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="xray">
+    <summary>∑ Math</summary>
+    <p>Parameters are just the shapes multiplied out and added up. For a GPT-2-style model with width \(d\), vocabulary \(V\), context \(T\) and \(L\) layers, every layer has \(12d^2 + 13d\):</p>
+    <div class="texlive" id="xr-tex"></div>
+  </details>
+  <details class="panel py" data-py="xray">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import base64, json, math, struct
+from collections import Counter
+
+if HEADER_B64 is None:
+    print(f"{LABEL}: pick the frog-namer or drop a .safetensors file to run this one.")
+else:
+    data = base64.b64decode(HEADER_B64)          # only the header: 8 bytes + JSON
+    n = struct.unpack('<Q', data[:8])[0]
+    header = json.loads(data[8:8 + n])
+    meta = header.pop('__metadata__', {})
+    counts = {name: math.prod(t['shape']) for name, t in header.items()}
+    print(f"{LABEL}: {len(header)} tensors, {sum(counts.values()):,} numbers (buffers included)")
+    print("number types:", dict(Counter(t['dtype'] for t in header.values())))
+    for name, c in sorted(counts.items(), key=lambda kv: -kv[1])[:5]:
+        print(f"  {name:40s} {str(header[name]['shape']):18s} {c:>12,}")
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Things to look for:</p>
+<ul>
+  <li><strong>The repetition.</strong> The layer strip is a row of identical bars. GPT-2 small is the same layer 12 times; Llama 3.1 8B is a slightly different layer 32 times. "Deeper" literally means "more copies".</li>
+  <li><strong>The same names.</strong> Every tensor name in the frog-namer is in GPT-2 too, with the same role, only wider. The one exception is <code>lm_head</code>: GPT-2 reuses <code>wte</code> as its output head (the X-ray says "tied"), while ours has its own. Your 430 KB file and a famous 2019 model are the same kind of object.</li>
+  <li><strong>The vocabulary.</strong> Our model has 38 tokens; GPT-2 has 50,257 and Llama 3 has 128,256 subword tokens. That's why <code>wte</code> is a speck in the frog-namer and a big slab in Llama.</li>
+  <li><strong>Different families, different names.</strong> Llama splits <code>c_attn</code> into <code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code>, has a third MLP matrix (<code>gate_proj</code>), and has no biases. Same ideas, different program, so a GPT-2 program can't run Llama's weights.</li>
+  <li><strong>Buffers.</strong> GPT-2's file also stores <code>h.N.attn.bias</code>: not a learned weight but the causal mask, a fixed triangle of ones that hides future letters. The X-ray counts its bytes but not as parameters.</li>
+  <li><strong>Experts.</strong> The Qwen3 model has 30.5 billion numbers, but each token only goes through 8 of each layer's 128 experts (the <code>ffn_*_exps</code> tensors). A small <code>ffn_gate_inp</code> "router" picks which ones.</li>
+</ul>
+
+<p class="small">Why not <code>.bin</code> or <code>.pt</code> files? Those are Python <em>pickles</em>, and loading a pickle can run any code hidden inside it. That's exactly why <code>.safetensors</code> was invented: a format that can only ever contain a header and numbers.</p>
+
+<h2 id="will-it-run-on-my-machine-size-and-speed">Will it run on my machine? size and speed</h2>
+
+<p>Two questions decide whether you can run a model. <strong>Does it fit?</strong> That's the file size: parameters × bits per number. And <strong>how fast is it?</strong> Here's the surprise: to generate each token, the program has to read <em>every</em> weight once (one multiply each, and there are billions). A laptop can do the arithmetic much faster than it can fetch the numbers from memory. So the speed limit is <strong>memory bandwidth ÷ bytes per token</strong>.</p>
+
+<figure class="demo wide" id="calc">
+  <div class="demo-label">Demo 9 · Size and speed</div>
+  <div class="calcin">
+    <label for="calc-hw">machine</label><select id="calc-hw"></select>
+    <label for="calc-mem">memory, GB</label><input id="calc-mem" type="number" min="1" step="1">
+    <label for="calc-bw">bandwidth, GB/s</label><input id="calc-bw" type="number" min="1" step="1">
+    <label for="calc-fmt">numbers stored as</label><select id="calc-fmt"></select>
+  </div>
+  <div id="calc-out"></div>
+  <figcaption>Pick a machine, or type your own numbers, and a number format. "Fits" leaves a quarter of the memory for everything else. The speed is an upper limit: bandwidth figures are spec-sheet peaks, and real programs get maybe half to four fifths of it. The highlighted row is the model in the X-ray.</figcaption>
+  <details class="panel" data-math="calc">
+    <summary>∑ Math</summary>
+    <p>For the model in the X-ray, on this machine:</p>
+    <div class="texlive" id="calc-tex"></div>
+    <p>A mixture-of-experts model only reads the experts a token uses, so its bytes per token come from its <em>active</em> parameters, while its size still counts all of them.</p>
+  </details>
+</figure>
+
+<p>This is why quantization matters so much at home: 4-bit numbers are <strong>smaller and faster</strong>, since there are 4× fewer bytes to stream than in f16. It's why Apple's chips with wide memory buses are popular for local models, and why mixture-of-experts models feel quicker than their size suggests.</p>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>Here's the frog-namer next to three real models, computed from their file headers:</p>
+
+<div id="big-table"></div>
+
+<p>Same ingredients all the way up: named tensors, repeated layers, a config, and a program that knows what to do with them. The big ones add a real tokenizer (a vocabulary of subword pieces, which lives inside a GGUF or in a separate <code>tokenizer.json</code>), cleverer number formats, and sometimes experts. What they don't add is anything other than numbers. There's no hidden database of facts in there: whatever Llama "knows" about frogs is spread across those eight billion weights, the same way our model's frog-ness is spread across 107 thousand.</p>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>model</td><td>program (architecture) + weights (numbers) + a loop that runs them</td></tr>
+  <tr><td>.safetensors</td><td>8-byte length, JSON header (names, dtypes, shapes, offsets), raw numbers</td></tr>
+  <tr><td>.gguf</td><td>llama.cpp's format: header with metadata, tokenizer and tensor list, then numbers</td></tr>
+  <tr><td>tensor</td><td>a named grid of numbers with a shape; params = the shape multiplied out</td></tr>
+  <tr><td>f32 / f16 / bf16</td><td>sign + exponent + fraction in 32 / 16 / 16 bits; bf16 keeps f32's range</td></tr>
+  <tr><td>block quantization</td><td>per 32 weights: one scale \(s\), integers \(q = \text{round}(w/s)\), weight \(\approx q s\)</td></tr>
+  <tr><td>size</td><td>params × bits per weight ÷ 8</td></tr>
+  <tr><td>speed limit</td><td>tokens/s ≤ memory bandwidth ÷ bytes read per token</td></tr>
+  <tr><td>buffer</td><td>stored but not learned (a causal mask, rotary tables); not a parameter</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A model file is a list of named grids of numbers, with a short JSON note in front saying where each grid starts. That's all. The intelligence, such as it is, lives in which numbers they are, and it only comes alive when a program that knows the architecture runs them, one token at a time. Change the program and the same numbers babble. Change the numbers and the same program forgets how to spell, or makes snakes when you ask for frogs. Round the numbers to 4 bits and almost nothing changes, which is why a model that needs 16 GB in bf16 runs from a 4.9 GB file on a laptop.</p>
+
+<p><strong>Haven't trained your own yet?</strong> <a href="../tiny.gpt/">Train a tiny GPT</a> on your GPU in about a minute, download it, and open it in Demo 3: every experiment on this page then runs on your model.</p>
+
+<p>If you want to go further: open a real model in Python with the <code>safetensors</code> library and compare what you see with the X-ray; read llama.cpp's <code>gguf</code> docs and its K-quant formats; and look up <em>ablation</em> and <em>mechanistic interpretability</em> for brain surgery done on real models. Happy opening! 🔬📦✨</p>
+
+<p class="small">🎯 <span class="ch-count">challenges</span> · <button class="linkish" onclick="CH.reset()">reset progress</button></p>
+
+<p class="small">Data: model headers fetched from Hugging Face (links in the X-ray). Frog, snake and plant names from Wikidata (CC0), as in the last article.</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. Files you open are read in your browser and never leave it.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/w/tiny.gpt/"><small>← previous</small>Train a tiny GPT</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#program-and-numbers">A small program, a big file of numbers</a></li><li><a href="#a-model-you-can-hold-in-8-bytes-weights">A model you can hold in 8 bytes: weights</a></li><li><a href="#a-number-is-four-bytes-floats">A number is four bytes: floats</a></li><li><a href="#opening-your-frog-namer-the-header-and-the-body">Opening your frog-namer: the header and the body</a></li><li><a href="#every-number-has-a-name-tensors">Every number has a name: tensors</a></li><li><a href="#the-file-is-not-the-program-architecture">The file is not the program: architecture</a></li><li><a href="#brain-surgery-what-each-part-does">Brain surgery: what each part does</a></li><li><a href="#squeezing-the-numbers-quantization">Squeezing the numbers: quantization</a></li><li><a href="#the-x-ray-open-any-model">The X-ray: open any model</a></li><li><a href="#will-it-run-on-my-machine-size-and-speed">Will it run on my machine? size and speed</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">What&#39;s inside a model file?</a></div>
+      <nav id="TableOfContents"><ul><li><a href="#program-and-numbers">A small program, a big file of numbers</a></li><li><a href="#a-model-you-can-hold-in-8-bytes-weights">A model you can hold in 8 bytes: weights</a></li><li><a href="#a-number-is-four-bytes-floats">A number is four bytes: floats</a></li><li><a href="#opening-your-frog-namer-the-header-and-the-body">Opening your frog-namer: the header and the body</a></li><li><a href="#every-number-has-a-name-tensors">Every number has a name: tensors</a></li><li><a href="#the-file-is-not-the-program-architecture">The file is not the program: architecture</a></li><li><a href="#brain-surgery-what-each-part-does">Brain surgery: what each part does</a></li><li><a href="#squeezing-the-numbers-quantization">Squeezing the numbers: quantization</a></li><li><a href="#the-x-ray-open-any-model">The X-ray: open any model</a></li><li><a href="#will-it-run-on-my-machine-size-and-speed">Will it run on my machine? size and speed</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fmodel.inside%2F&amp;text=What%27s&#43;inside&#43;a&#43;model&#43;file%3F" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Fmodel.inside%2F&amp;t=What%27s&#43;inside&#43;a&#43;model&#43;file%3F" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fmodel.inside%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=What%27s&#43;inside&#43;a&#43;model&#43;file%3F&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Fmodel.inside%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/model.inside/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

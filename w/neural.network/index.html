@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neural networks, one neuron at a time | Oliver Nguyen</title>
+  <meta name="description" content="An interactive, from-scratch explanation of neural networks: neurons, layers, activations, loss, gradient descent and backpropagation. Every demo shows its math and runnable Python.">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/neural.network/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Neural networks, one neuron at a time">
+  <meta property="og:description" content="An interactive, from-scratch explanation of neural networks: neurons, layers, activations, loss, gradient descent and backpropagation. Every demo shows its math and runnable Python.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/neural.network/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base-white_hu_af24cc0e82c45341.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Neural networks, one neuron at a time">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-11-22T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-11-22T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base-white_hu_af24cc0e82c45341.png">
+  <meta name="twitter:title" content="Neural networks, one neuron at a time">
+  <meta name="twitter:description" content="An interactive, from-scratch explanation of neural networks: neurons, layers, activations, loss, gradient descent and backpropagation. Every demo shows its math and runnable Python.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-11-22T00:00:00Z","datePublished":"2026-11-22T00:00:00Z","description":"An interactive, from-scratch explanation of neural networks: neurons, layers, activations, loss, gradient descent and backpropagation. Every demo shows its math and runnable Python.","headline":"Neural networks, one neuron at a time","image":"https://olivernguyen.io/og/base-white_hu_af24cc0e82c45341.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/neural.network/","url":"https://olivernguyen.io/w/neural.network/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="/lib/ia/figure.js"></script>
+<script defer src="core.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="/lib/ia/py.js"></script>
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links"><a href="/ai/">ML/AI</a><a href="/w/nn.workshop/">workshop</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Neural networks, one neuron at a time 🧠
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-11-22" itemprop="datePublished">2026-11-22</time>
+          &nbsp;·&nbsp; ~40 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever read that a neural network "learns like a brain", nodded along, and come away knowing exactly as much as before? Or opened a tutorial that throws <code>model.fit()</code> at you on line three, and the magic stays magic?</p>
+<p class="hook">Let's fix that. In this article we build a neural network from nothing, one small piece at a time, and every piece is something you can drag, click and break. Under each demo there are two drawers: <strong>∑ Math</strong> with the exact formulas, and <strong>🐍 Python</strong> with NumPy code you can edit and run right here in the browser. The Python sees the same data as the demo, and what it learns flows back into the picture. ✨</p>
+
+<hr>
+
+<h2 id="guess-compare-adjust">Guess, compare, turn the knobs</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 170" role="img" aria-label="Input goes into a function with knobs, producing a guess, which is compared to the right answer; the difference is used to adjust the knobs.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+  <marker id="ahr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="13" fill="#22272a">
+    <rect x="10" y="40" width="96" height="44" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="58" y="67" text-anchor="middle">input</text>
+    <line x1="108" y1="62" x2="190.8" y2="62" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="200" y="22" width="190" height="80" rx="10" fill="#fff" stroke="#cc2a41" stroke-width="2"/>
+    <text x="295" y="52" text-anchor="middle" font-weight="600">function</text>
+    <text x="295" y="72" text-anchor="middle" fill="#6b6b6b" font-size="12">with lots of knobs</text>
+    <g fill="#cc2a41"><circle cx="250" cy="90" r="4"/><circle cx="272" cy="90" r="4"/><circle cx="294" cy="90" r="4"/><circle cx="316" cy="90" r="4"/><circle cx="338" cy="90" r="4"/></g>
+    <line x1="392" y1="62" x2="464.8" y2="62" stroke="#22272a" stroke-width="1.5" marker-end="url(#ah)"/>
+    <rect x="474" y="40" width="72" height="44" rx="8" fill="#fff" stroke="#22272a" stroke-width="1.5"/>
+    <text x="510" y="67" text-anchor="middle">guess</text>
+    <text x="594" y="30" text-anchor="middle" fill="#6b6b6b" font-size="12">right answer</text>
+    <line x1="600" y1="38" x2="600" y2="108" stroke="#6b6b6b" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="546" y1="62" x2="596" y2="62" stroke="#22272a" stroke-width="1.5"/>
+    <text x="604" y="66" font-size="12" fill="#cc2a41">≠ ?</text>
+    <path d="M600,110 C600,160 308.5,160 298.1,118.4 L297,114" fill="none" stroke="#cc2a41" stroke-width="1.8" marker-end="url(#ahr)"/>
+    <text x="448" y="160" text-anchor="middle" fill="#cc2a41" font-size="12">how wrong? → nudge every knob a little</text>
+  </g>
+</svg>
+</figure>
+
+<p>A <strong>neural network is a function with a lot of knobs</strong> (called <em>parameters</em> or <em>weights</em>). Feed it an input, it produces a guess. <strong>Training</strong> means turning those knobs, automatically, until its guesses match a pile of examples where we already know the answer. Everything else in this article answers one of three questions:</p>
+
+<ol>
+  <li><strong>What is the function?</strong> Neurons, layers and activations.</li>
+  <li><strong>How do we measure "wrong"?</strong> The loss.</li>
+  <li><strong>Which way should each knob turn?</strong> Gradient descent and backpropagation.</li>
+</ol>
+
+<p class="small">About the 🐍 Python drawers: once this page has loaded, it downloads <a href="https://pyodide.org">Pyodide</a> (CPython compiled to WebAssembly) plus NumPy in the background, about 10 MB, so by the time you open a drawer Python is usually ready. Your code runs entirely in your browser; nothing is sent to a server.</p>
+
+<h2 id="a-neuron-is-a-weighted-vote">A neuron is a weighted vote</h2>
+
+<p>Your email app has to decide, for every incoming message, whether it's spam. Say it looks at two clues: how many <span class="red">links</span> the email contains, and how many emails you've <span class="teal">exchanged with the sender</span> before. Lots of links smells like spam. A sender you talk to all the time doesn't. And the app has a baseline attitude before looking at anything, like "most email is fine". A neuron is exactly this kind of decision:</p>
+
+<div class="eq">z = <span class="hl">w₁</span>·x₁ + <span class="hl">w₂</span>·x₂ + <span class="hl">b</span> &nbsp;&nbsp;→&nbsp;&nbsp; output = σ(z)</div>
+
+<ul>
+  <li><strong>Inputs</strong> <code>x₁, x₂</code>: the clues (links, past emails).</li>
+  <li><strong>Weights</strong> <code>w₁, w₂</code>: how much each clue matters, and in which direction. Links get a positive weight (they argue <em>for</em> spam), familiarity gets a negative one (it argues <em>against</em>).</li>
+  <li><strong>Bias</strong> <code>b</code>: the baseline before any clues arrive. A negative bias means "innocent until proven guilty".</li>
+  <li><strong>σ (sigma)</strong>: squashes the score <code>z</code> into a number between 0 and 1, read as "how sure is it a yes".</li>
+</ul>
+
+<p>A single neuron answers a single question. But nothing stops us from asking several questions about the same email at once: <em>is it spam? is it from a friend? is it a newsletter?</em> Each question is its own neuron, with its own weights, reading the <em>same</em> inputs. A group of neurons side by side like that is called a <strong>layer</strong>. Use the buttons to add neurons:</p>
+
+<figure class="demo wide" id="spam">
+  <div class="demo-label">Demo 1 · A neuron, then a layer</div>
+  <div class="btns"><span class="lbl">neurons</span><button data-k="1" class="on">1</button><button data-k="2">2</button><button data-k="3">3</button></div>
+  <div class="grid2">
+    <div class="controls">
+      <div class="small">The email (inputs)</div>
+      <label class="sl"><span>links x₁</span><input type="range" min="0" max="10" step="1" value="4" id="spam-x1"><output></output></label>
+      <label class="sl"><span>past x₂</span><input type="range" min="0" max="10" step="1" value="1" id="spam-x2"><output></output></label>
+      <div id="spam-neurons"></div>
+    </div>
+    <div>
+      <div id="spam-svg"></div>
+      <div id="spam-verdicts"></div>
+    </div>
+  </div>
+  <figcaption>Try an email with 8 links from someone you've written to 10 times. Then flip the sign of a weight and see the neuron's "opinion" invert. The inputs describe <em>this email</em>; the weights and bias are the neuron's <em>personality</em>, and in a real network the personality is what gets learned.</figcaption>
+  <details class="panel" data-mat="spam">
+    <summary>▦ Numbers</summary>
+    <p class="small">The same layer as matrices with the current values; move a slider and watch them change. Each row of <b>W</b> is one neuron. Shading: <span class="red">red</span> positive, <span class="teal">teal</span> negative, darker = bigger.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="spam">
+    <summary>∑ Math</summary>
+    <p>One neuron with inputs \(x_1, x_2\):</p>
+    $$z = w_1x_1 + w_2x_2 + b = \mathbf{w}\cdot\mathbf{x} + b, \qquad p = \sigma(z) = \frac{1}{1+e^{-z}}$$
+    <p>A layer of \(k\) neurons stacks their weight vectors as the rows of a matrix \(W \in \mathbb{R}^{k\times 2}\), so the whole layer is one matrix multiply:</p>
+    $$\mathbf{z} = W\mathbf{x} + \mathbf{b}, \qquad \mathbf{p} = \sigma(\mathbf{z}) \quad\text{(}\sigma\text{ applied to each entry)}$$
+    <p>With the current numbers:</p>
+    <div class="texlive" id="spam-tex"></div>
+    <p>This is why GPUs matter for deep learning: a layer of neurons <em>is</em> a matrix multiplication, and GPUs are machines for multiplying matrices.</p>
+  </details>
+  <details class="panel py" data-py="spam">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# injected from the demo above: links, past, W, b, names
+x = np.array([links, past])     # the email: [links, past emails]
+W = np.array(W)                 # one row of weights per neuron, shape (neurons, 2)
+b = np.array(b)                 # one bias per neuron
+
+z = W @ x + b                   # every neuron's weighted sum, in one matrix multiply
+p = sigmoid(z)                  # squash each to 0..1
+
+for name, zi, pi in zip(names, z, p):
+    print(f"{name:16s} z = {zi:+.2f}   sigma(z) = {pi:.3f}")
+
+# show() draws arrays as labelled tables below the output
+show("W", W, rows=names, cols=["links", "past"])
+show("x", x, rows=["links", "past"])
+show("b", b, rows=names)
+show("z = W @ x + b", z, rows=names)
+show("p = sigmoid(z)", p, rows=names)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Notice the split: <strong>inputs change with every email, weights stay fixed while the network is in use.</strong> Training a network means finding good weights. Right now you're the trainer, turning knobs by hand. Soon the computer will do it.</p>
+
+<h2 id="what-one-neuron-can-see">What one neuron can see</h2>
+
+<p>Let's look at a single neuron from a different angle. Instead of one email, we have a whole dataset: each dot is an example with two numbers <code>(x₁, x₂)</code>, drawn as a position on the plane, with its label as the color, <span class="red">red</span> for 1 and <span class="teal">teal</span> for 0.</p>
+
+<p>The background shows the neuron's answer at every position: redder means "probably 1", tealer means "probably 0". The dashed line is where it's exactly 50/50, where <code>z = 0</code>. The small red arrow is the weight vector <code>(w₁, w₂)</code>.</p>
+
+<figure class="demo wide" id="neuron">
+  <div class="demo-label">Demo 2 · One neuron, a whole dataset</div>
+  <div class="grid-plane">
+    <canvas class="plane" id="neuron-cv"></canvas>
+    <div class="controls">
+      <div class="btns"><span class="lbl">data</span><button data-d="blobs" class="on">two blobs</button><button data-d="xor4">XOR</button><button data-d="circle">circle</button></div>
+      <label class="sl"><span>w₁</span><input type="range" min="-8" max="8" step="0.05" value="-1" data-k="w1"><output></output></label>
+      <label class="sl"><span>w₂</span><input type="range" min="-8" max="8" step="0.05" value="2" data-k="w2"><output></output></label>
+      <label class="sl"><span>b</span><input type="range" min="-6" max="6" step="0.05" value="0.6" data-k="b"><output></output></label>
+      <div class="stats"><span>accuracy <b id="neuron-acc"></b></span><span>loss <b id="neuron-loss"></b></span></div>
+      <div class="btns"><button class="primary" id="neuron-train">▶ let it learn</button><button id="neuron-rand">randomize</button></div>
+      <div class="readout" id="neuron-hover">Hover (or tap) a point to see the neuron's math there.</div>
+    </div>
+  </div>
+  <figcaption>Try to reach 100% accuracy on <em>two blobs</em> by hand. Then press <strong>let it learn</strong> to watch the computer do it (we'll see how in a bit). Then switch to <strong>XOR</strong> or <strong>circle</strong> and try again. Can you get there?</figcaption>
+  <details class="panel" data-math="neuron">
+    <summary>∑ Math</summary>
+    <p>The boundary is the set of points where the neuron is exactly undecided:</p>
+    $$w_1x_1 + w_2x_2 + b = 0 \quad\Longleftrightarrow\quad x_2 = -\frac{w_1x_1 + b}{w_2}$$
+    <p>That's the equation of a straight line, whatever the weights are. The vector \(\mathbf{w} = (w_1, w_2)\) is perpendicular to it and points toward the "1" side; the line sits at distance \(|b| / \lVert\mathbf{w}\rVert\) from the origin. A bigger \(\lVert\mathbf{w}\rVert\) doesn't move the line, it makes the transition sharper (more confident).</p>
+    <p><strong>Let it learn</strong> runs gradient descent on the average cross-entropy loss (both explained below). For one sigmoid neuron the slopes come out beautifully simple:</p>
+    $$\frac{\partial L}{\partial w_j} = \frac{1}{N}\sum_{n=1}^{N} (p_n - y_n)\,x_{n,j}, \qquad \frac{\partial L}{\partial b} = \frac{1}{N}\sum_{n=1}^{N} (p_n - y_n)$$
+    $$w_j \leftarrow w_j - \eta\,\frac{\partial L}{\partial w_j}, \qquad b \leftarrow b - \eta\,\frac{\partial L}{\partial b}, \qquad \eta = 1.5$$
+    <p>This one-neuron model has a name you'll see everywhere: <strong>logistic regression</strong>.</p>
+  </details>
+  <details class="panel" data-mat="neuron">
+    <summary>▦ Numbers</summary>
+    <p class="small">All points at once: each row of <b>X</b> is one point, so <b>z</b> = <b>X</b>·<b>w</b> + b scores every point in a single matrix multiply. Hover a point on the plot to put it in the first row (◎).</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="neuron">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# injected from the demo: X (N, 2) points, y (N,) labels, w1, w2, b0 = current sliders
+X, y = np.array(X), np.array(y)
+w = np.array([w1, w2], dtype=float)
+b = float(b0)
+lr = 1.5
+
+for step in range(301):
+    p = sigmoid(X @ w + b)                    # forward: predictions for all points
+    loss = -np.mean(y * np.log(p + 1e-9) + (1 - y) * np.log(1 - p + 1e-9))
+    grad_w = X.T @ (p - y) / len(y)           # average of (p - y) * x
+    grad_b = np.mean(p - y)
+    w -= lr * grad_w                          # step downhill
+    b -= lr * grad_b
+    if step % 50 == 0:
+        print(f"step {step:3d}   loss {loss:.4f}")
+
+acc = np.mean((sigmoid(X @ w + b) >= 0.5) == y)
+print(f"w = {w.round(2)}, b = {b:.2f}, accuracy = {acc:.0%}")
+
+# the first 6 points: inputs, the trained neuron's guess, and the truth
+p = sigmoid(X @ w + b)
+show("X[:6]", X[:6], cols=["x1", "x2"])
+show("w", w, rows=["w1", "w2"])
+show("b", b)
+show("p = sigmoid(X @ w + b)", p[:6, None], cols=["p"])
+show("y", y[:6, None], cols=["y"])
+
+# whatever you put in `export` is sent back to the demo (here: the sliders)
+export = {"w1": float(w[0]), "w2": float(w[1]), "b": float(b)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>You can't. And it's not because you're bad at knobs: <strong>one neuron can only draw a straight line.</strong> The weights set the line's angle and the bias slides it back and forth. Since <code>z</code> is a linear expression, the set of points where <code>z = 0</code> is always a line, and no line separates the XOR checkerboard or wraps around a circle.</p>
+
+<p>This was a famous embarrassment. In 1969 Minsky and Papert pointed out that single-layer networks can't even compute XOR, and interest in neural networks cooled for more than a decade. The fix is to use more neurons, stacked. But first we need to look at that σ.</p>
+
+<h2 id="the-squash-activation-functions">The squash: activation functions</h2>
+
+<p>The function that turns the score <code>z</code> into the output is called the <strong>activation function</strong>. We've been using the <em>sigmoid</em>, which smoothly maps any number into 0 to 1. Here are the common choices:</p>
+
+<figure class="demo" id="act">
+  <div class="demo-label">Demo 3 · Activation functions</div>
+  <div class="btns" id="act-btns"><button data-a="step">step</button><button data-a="sigmoid" class="on">sigmoid</button><button data-a="tanh">tanh</button><button data-a="relu">ReLU</button><button data-a="linear">none (linear)</button>
+  <label class="chk"><input type="checkbox" id="act-deriv"> show slope (derivative)</label></div>
+  <canvas id="act-cv"></canvas>
+  <div class="readout" id="act-info"></div>
+  <details class="panel" data-math="act">
+    <summary>∑ Math</summary>
+    $$\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \sigma'(z) = \sigma(z)\,\big(1-\sigma(z)\big)$$
+    $$\tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}}, \qquad \tanh'(z) = 1-\tanh^2(z)$$
+    $$\mathrm{ReLU}(z) = \max(0, z), \qquad \mathrm{ReLU}'(z) = \begin{cases}1 & z>0\\ 0 & z<0\end{cases}$$
+    <p>Notice that each derivative can be computed from the output alone (\(\sigma' = \sigma(1-\sigma)\)), which backpropagation exploits: values saved on the forward pass are reused on the backward pass.</p>
+    <p>Why linear layers collapse: two layers without an activation are</p>
+    $$W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = \underbrace{(W_2W_1)}_{W}\,\mathbf{x} + \underbrace{(W_2\mathbf{b}_1 + \mathbf{b}_2)}_{\mathbf{b}}$$
+    <p>which is just one layer with weights \(W\) and bias \(\mathbf{b}\). No matter how many you stack.</p>
+  </details>
+  <details class="panel py" data-py="act">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+z = np.linspace(-4, 4, 9)
+sig = lambda z: 1 / (1 + np.exp(-z))
+acts = {
+    "sigmoid": (sig,                         lambda z: sig(z) * (1 - sig(z))),
+    "tanh":    (np.tanh,                     lambda z: 1 - np.tanh(z) ** 2),
+    "relu":    (lambda z: np.maximum(0, z),  lambda z: (z > 0).astype(float)),
+}
+# one row per activation (and its slope), one column per z
+rows, names = [], []
+for name, (f, df) in acts.items():
+    rows += [f(z), df(z)]
+    names += [name, "  slope"]
+show("activations at z", np.array(rows), rows=names, cols=[f"{v:g}" for v in z])
+
+# stacking linear layers collapses into one matrix:
+W1, W2 = np.random.randn(3, 2), np.random.randn(1, 3)
+x = np.random.randn(2)
+print("two linear layers == one?", np.allclose(W2 @ (W1 @ x), (W2 @ W1) @ x))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<ul>
+  <li><strong>step</strong>: the original 1950s perceptron. Yes or no, nothing in between. Its slope is zero everywhere, which (spoiler) makes it impossible to learn with gradient descent.</li>
+  <li><strong>sigmoid</strong>: a smooth step. Great for a final "probability" output.</li>
+  <li><strong>tanh</strong>: a sigmoid stretched to range from −1 to 1. Often trains better in hidden layers.</li>
+  <li><strong>ReLU</strong>: <code>max(0, z)</code>. Embarrassingly simple, fast, and the default in most modern networks.</li>
+</ul>
+
+<p>Why have an activation at all? A weighted sum of weighted sums is still one weighted sum, so a hundred layers of linear neurons collapse into a single one. <strong>The bend in the activation is what lets neurons build on each other.</strong> To see that, let's build things out of several neurons.</p>
+
+<h2 id="many-neurons-one-curve">Many neurons, one curve</h2>
+
+<p>Before going back to 2-D, let's watch neurons team up on the simplest possible problem: one input <code>x</code>, one output, and a target curve to imitate. Each hidden neuron computes <code>f(w·x + b)</code>, one bent shape, and the output adds them up with weights <code>v</code>:</p>
+
+<div class="eq">ŷ(x) = c + v₁·f(w₁x + b₁) + v₂·f(w₂x + b₂) + … + v<sub>k</sub>·f(w<sub>k</sub>x + b<sub>k</sub>)</div>
+
+<figure class="demo wide" id="curve">
+  <div class="demo-label">Demo 4 · Building a curve out of neurons</div>
+  <div class="btns">
+    <span class="lbl">neurons</span><span id="curve-k"></span>
+    <span class="lbl" style="margin-left:.6rem">activation</span><button data-a="tanh" class="on">tanh</button><button data-a="relu">ReLU</button><button data-a="sigmoid">sigmoid</button><button data-a="linear">linear</button>
+  </div>
+  <div class="btns"><span class="lbl">target</span><button data-t="bump" class="on">bump</button><button data-t="sine">wave</button><button data-t="step">step</button><button data-t="valley">valley</button></div>
+  <canvas id="curve-cv"></canvas>
+  <div class="grid2" style="margin-top:.5rem">
+    <div class="controls">
+      <div class="btns"><span class="lbl">edit neuron</span><span id="curve-sel"></span></div>
+      <label class="sl"><span>w</span><input type="range" min="-6" max="6" step="0.01" data-k="w"><output></output></label>
+      <label class="sl"><span>b</span><input type="range" min="-10" max="10" step="0.01" data-k="b"><output></output></label>
+      <label class="sl"><span>v</span><input type="range" min="-4" max="4" step="0.01" data-k="v"><output></output></label>
+    </div>
+    <div>
+      <div class="btns"><button class="primary" id="curve-fit">▶ fit</button><button id="curve-rand">randomize</button></div>
+      <div class="stats"><span>error <b id="curve-loss"></b></span><span>knobs <b id="curve-params"></b></span></div>
+      <div class="readout small" id="curve-info"></div>
+    </div>
+  </div>
+  <figcaption>The thin teal curves are each neuron's contribution <code>v·f(w·x + b)</code>; the thick red curve is their sum. Press <strong>fit</strong> with 1 neuron, then 2, then 4 or 8. Then pick <strong>linear</strong>: no matter how many neurons, you only ever get a straight line. With <strong>ReLU</strong>, count the kinks: one per neuron.</figcaption>
+  <details class="panel" data-mat="curve">
+    <summary>▦ Numbers</summary>
+    <p class="small">The parameters of each neuron, then the curve evaluated at five inputs: row <i>n</i> of <b>H</b> is every neuron's output for that input.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="curve">
+    <summary>∑ Math</summary>
+    $$\hat y(x) = c + \sum_{i=1}^{k} v_i\, f(w_i x + b_i)$$
+    <p>Each neuron contributes one "feature" of the curve, placed at \(x = -b_i/w_i\): a smooth step for sigmoid and tanh (steepness \(w_i\), height \(v_i\)), a kink for ReLU. Two opposite steps make a bump; enough bumps make any shape. That's the intuition behind the <em>universal approximation theorem</em>: one hidden layer with enough neurons can approximate any continuous function on a bounded range as closely as you like.</p>
+    <p><strong>Fit</strong> minimizes the mean squared error over the sample points with gradient descent:</p>
+    $$L = \frac{1}{N}\sum_{n}\big(\hat y(x_n) - y_n\big)^2, \qquad e_n = \frac{2}{N}\big(\hat y(x_n) - y_n\big)$$
+    $$\frac{\partial L}{\partial v_i} = \sum_n e_n\, f(z_{n,i}), \quad \frac{\partial L}{\partial w_i} = \sum_n e_n\, v_i\, f'(z_{n,i})\, x_n, \quad \frac{\partial L}{\partial b_i} = \sum_n e_n\, v_i\, f'(z_{n,i}), \quad \frac{\partial L}{\partial c} = \sum_n e_n$$
+    <p>where \(z_{n,i} = w_i x_n + b_i\). The current model:</p>
+    <div class="texlive" id="curve-tex"></div>
+  </details>
+  <details class="panel py" data-py="curve">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected from the demo: act, xs, ys (target curve), w, b, v (one per neuron), c0
+f = {"tanh": np.tanh, "relu": lambda z: np.maximum(0, z),
+     "sigmoid": lambda z: 1 / (1 + np.exp(-z)), "linear": lambda z: z}[act]
+df = {"tanh": lambda z: 1 - np.tanh(z) ** 2, "relu": lambda z: (z > 0).astype(float),
+      "sigmoid": lambda z: f(z) * (1 - f(z)), "linear": lambda z: np.ones_like(z)}[act]
+
+xs, ys = np.array(xs), np.array(ys)
+w, b, v = (np.array(a, dtype=float) for a in (w, b, v))
+c = float(c0)
+lr = 0.05 / (len(w) if act == "linear" else 1)
+
+for step in range(4001):
+    Z = np.outer(xs, w) + b          # (points, neurons): every neuron at every x
+    H = f(Z)
+    pred = H @ v + c                 # weighted sum of the neurons' curves
+    err = pred - ys
+    g = 2 * err / len(xs)            # dLoss/dpred
+    gv, gc = H.T @ g, g.sum()
+    gZ = np.outer(g, v) * df(Z)      # chain rule back through the activation
+    gw, gb = (gZ * xs[:, None]).sum(0), gZ.sum(0)
+    w, b, v, c = w - lr * gw, b - lr * gb, v - lr * gv, c - lr * gc
+    if step % 1000 == 0:
+        print(f"step {step:4d}   error {np.mean(err ** 2):.5f}")
+
+neurons = [f"n{i + 1}" for i in range(len(w))]
+show("each neuron", np.stack([w, b, v], axis=1), rows=neurons, cols=["w", "b", "v"])
+show("c", c)
+pick = np.linspace(0, len(xs) - 1, 7).astype(int)    # 7 sample x positions
+show("fit at 7 x's", np.stack([xs, ys, H @ v + c], axis=1)[pick], cols=["x", "target", "prediction"])
+export = {"w": w.tolist(), "b": b.tolist(), "v": v.tolist(), "c": float(c)}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Two things to take away. First, <strong>more neurons means more expressive power</strong>: one neuron gives one bend, eight neurons can trace a wave. Second, <strong>the activation's bend is essential</strong>: with linear neurons, eight of them are no better than one.</p>
+
+<h2 id="stacking-neurons-hidden-layers">Stacking neurons: hidden layers</h2>
+
+<p>Back to the 2-D plane and the problem one neuron couldn't solve. Put a few neurons side by side, each looking at the input and drawing its own line. Then add one more neuron that takes <em>their outputs</em> as its inputs. The middle neurons are a <strong>hidden layer</strong>: nobody tells them what to compute, they only exist to help the final neuron.</p>
+
+<p>With 2 hidden neurons on XOR, the network starts with weights I chose by hand. Each small box shows what that neuron outputs across the whole plane (red = active). Drag the white probe to follow one input through the network.</p>
+
+<figure class="demo wide" id="xor">
+  <div class="demo-label">Demo 5 · A hidden layer</div>
+  <div class="btns">
+    <span class="lbl">hidden neurons</span><span id="xor-k"></span>
+    <span class="lbl" style="margin-left:.6rem">data</span><button data-d="xor4" class="on">XOR</button><button data-d="circle">circle</button><button data-d="blobs">blobs</button>
+  </div>
+  <div class="grid-plane">
+    <canvas class="plane" id="xor-cv"></canvas>
+    <div>
+      <div id="xor-net"></div>
+      <div class="btns"><span class="lbl">edit</span><span id="xor-sel"></span><label class="chk"><input type="checkbox" id="xor-off"> switch off</label></div>
+      <label class="sl"><span>from x₁</span><input type="range" min="-12" max="12" step="0.1" data-k="w1"><output></output></label>
+      <label class="sl"><span>from x₂</span><input type="range" min="-12" max="12" step="0.1" data-k="w2"><output></output></label>
+      <label class="sl"><span>bias</span><input type="range" min="-12" max="12" step="0.1" data-k="b"><output></output></label>
+      <label class="sl"><span>to output</span><input type="range" min="-12" max="12" step="0.1" data-k="v"><output></output></label>
+      <label class="sl"><span>out bias</span><input type="range" min="-12" max="12" step="0.1" data-k="c"><output></output></label>
+      <div class="btns"><button class="primary" id="xor-train">▶ let it learn</button><button id="xor-rand">randomize</button><span class="stats" style="margin:0">accuracy <b id="xor-acc"></b></span></div>
+    </div>
+  </div>
+  <div class="readout" id="xor-out"></div>
+  <figcaption>With 2 neurons on XOR: h₁ fires in the bottom-right corner, h₂ in the top-left, and the output says "red if h₁ <em>or</em> h₂". <strong>Switch one off</strong> and the output collapses back to a single line. Try <strong>1 hidden neuron</strong> (still one line, no better than Demo 2), then <strong>circle with 2</strong> (a band, not quite) versus <strong>circle with 3</strong> (a triangle around the center).</figcaption>
+  <details class="panel" data-mat="xor">
+    <summary>▦ Numbers</summary>
+    <p class="small">The forward pass at the probe point (drag the ◎ on the plot) as two matrix steps: hidden layer, then output.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="xor">
+    <summary>∑ Math</summary>
+    <p>With \(k\) hidden neurons, \(W_1 \in \mathbb{R}^{k\times2}\) holds one row per hidden neuron and \(\mathbf{w}_2 \in \mathbb{R}^{k}\) the weights into the output:</p>
+    $$\mathbf{h} = \sigma(W_1\mathbf{x} + \mathbf{b}_1), \qquad p = \sigma(\mathbf{w}_2\cdot\mathbf{h} + b_2)$$
+    <p>Current weights and the values at the probe:</p>
+    <div class="texlive" id="xor-tex"></div>
+    <div class="texlive" id="xor-tex2"></div>
+    <p>The hand-wired XOR solution uses \(h_1 = \sigma(6x_1 - 6x_2 - 3)\) ("is \(x_1 - x_2 > 0.5\)?") and \(h_2 = \sigma(-6x_1 + 6x_2 - 3)\) ("is \(x_2 - x_1 > 0.5\)?"), then \(p = \sigma(8h_1 + 8h_2 - 4)\), which is a soft OR. Counting knobs: \(3k\) for the hidden layer plus \(k+1\) for the output.</p>
+  </details>
+  <details class="panel py" data-py="xor">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+# injected from the demo: X, y (dataset), W1 (k, 2), b1 (k,), W2 (1, k), b2 (1,)
+X, y = np.array(X), np.array(y)
+W1, b1, W2, b2 = (np.array(a, dtype=float) for a in (W1, b1, W2, b2))
+
+def forward(X):
+    H = sigmoid(X @ W1.T + b1)          # hidden layer, one column per neuron
+    p = sigmoid(H @ W2.T + b2)[:, 0]    # output neuron
+    return H, p
+
+H, p = forward(X)
+hid = [f"h{i + 1}" for i in range(len(b1))]
+show("X[:4]", X[:4], cols=["x1", "x2"])
+show("H = sigmoid(X @ W1.T + b1)", H[:4], cols=hid)
+print("accuracy with current weights:", np.mean((p >= 0.5) == y))
+
+lr = 2.0
+for step in range(3001):
+    H, p = forward(X)
+    d2 = (p - y)[:, None] / len(y)          # blame at the output, (N, 1)
+    gW2, gb2 = d2.T @ H, d2.sum(0)
+    d1 = (d2 @ W2) * H * (1 - H)            # blame passed back to each hidden neuron
+    gW1, gb1 = d1.T @ X, d1.sum(0)
+    W1 -= lr * gW1; b1 -= lr * gb1; W2 -= lr * gW2; b2 -= lr * gb2
+    if step % 1000 == 0:
+        loss = -np.mean(y * np.log(p + 1e-9) + (1 - y) * np.log(1 - p + 1e-9))
+        print(f"step {step:4d}   loss {loss:.4f}")
+
+print("accuracy after training:", np.mean((forward(X)[1] >= 0.5) == y))
+show("W1 (trained)", W1, rows=hid, cols=["x1", "x2"])
+show("b1", b1, rows=hid)
+show("W2", W2, cols=hid)
+show("b2", b2)
+export = {"W1": W1.tolist(), "b1": b1.tolist(), "W2": W2.tolist(), "b2": b2.tolist()}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>This is the core idea of deep learning in miniature: <strong>each layer computes features of the previous layer's features.</strong> The first layer finds simple things (which side of a line am I on?), the next combines them into shapes, and so on. In an image network, early layers end up detecting edges, later ones textures, then eyes and wheels, then faces and cars. Nobody programs those detectors in; they emerge from training.</p>
+
+<p>Knowing that a good setting of the knobs exists is the easy part, though. I picked the XOR weights by staring at the problem. Nobody can stare at a billion knobs. We need the computer to find them, and for that it needs a way to score how good a setting is.</p>
+
+<h2 id="measuring-wrongness-the-loss">Measuring wrongness: the loss</h2>
+
+<p>The <strong>loss</strong> is a single number that says how wrong the network is on the training examples. Lower is better, 0 is perfect. Training is nothing more than <em>making this number small.</em> For yes/no problems the standard choice is <strong>cross-entropy</strong> (also called log loss). For one example whose true label is 1 and the network says probability <code>p</code>:</p>
+
+<div class="eq">loss = −log(p) &nbsp;&nbsp;&nbsp;<span class="small">(and −log(1 − p) if the true label is 0)</span></div>
+
+<figure class="demo" id="loss">
+  <div class="demo-label">Demo 6 · How much does a guess hurt?</div>
+  <div class="btns"><span class="lbl">true label</span><button data-y="1" class="on">red (1)</button><button data-y="0">teal (0)</button></div>
+  <label class="sl"><span>guess p</span><input type="range" min="0.005" max="0.995" step="0.005" value="0.7" id="loss-p"><output></output></label>
+  <canvas id="loss-cv"></canvas>
+  <div class="readout" id="loss-out"></div>
+  <details class="panel" data-math="loss">
+    <summary>∑ Math</summary>
+    $$\ell(p, y) = -\big[\,y\log p + (1-y)\log(1-p)\,\big], \qquad L = \frac{1}{N}\sum_{n=1}^{N}\ell(p_n, y_n)$$
+    <p>Its slope with respect to the guess is \(\dfrac{\partial \ell}{\partial p} = -\dfrac{y}{p} + \dfrac{1-y}{1-p}\), which blows up as a confident guess gets it wrong. Now chain it with the sigmoid, \(p = \sigma(z)\), whose slope is \(p(1-p)\):</p>
+    $$\begin{aligned}\frac{\partial \ell}{\partial z} &= \left(-\frac{y}{p} + \frac{1-y}{1-p}\right)p(1-p) \\ &= -y(1-p) + (1-y)p \\ &= p - y\end{aligned}$$
+    <p>Guess minus truth. This tidy result is why sigmoid outputs and cross-entropy are almost always used together, and it's the \((p - y)\) you'll keep seeing in every gradient formula below.</p>
+    <p>Why not just squared error \((p-y)^2\)? You can, but combined with a sigmoid its slope includes a factor \(p(1-p)\) that vanishes when the network is confidently wrong, exactly when it most needs a push.</p>
+  </details>
+  <details class="panel py" data-py="loss">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+def bce(p, y):
+    """binary cross-entropy for one guess p of a label y in {0, 1}"""
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+for p in [0.99, 0.9, 0.7, 0.5, 0.3, 0.1, 0.01]:
+    print(f"true = 1, guess {p:4.2f}  ->  loss {bce(p, 1):.3f}")
+
+# the loss of a dataset is the average over its examples
+y = np.array([1, 0, 1, 1, 0])
+p = np.array([0.9, 0.2, 0.6, 0.95, 0.4])
+show("per example", np.stack([y, p, bce(p, y)], axis=1), cols=["y", "p", "loss"])
+print("dataset loss:", bce(p, y).mean().round(4))
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>When the network is right and confident, loss is near 0. When it's unsure (<code>p = 0.5</code>), loss is about 0.69. When it's <em>confidently wrong</em>, loss shoots toward infinity. That's the personality we want: being sure and wrong should hurt a lot. The loss of the whole dataset is the average over all examples, the <strong>loss</strong> number you saw in Demo 2.</p>
+
+<p>Now the problem is concrete: we have a function of the knobs, <code>loss(w₁, w₂, b, …)</code>, and we want knob values that make it small.</p>
+
+<h2 id="rolling-downhill-gradient-descent">Rolling downhill: gradient descent</h2>
+
+<p>Imagine standing on a foggy hillside, trying to reach the valley. You can't see far, but you can feel which way the ground slopes under your feet. So you take a step downhill. Then feel again, and step again. That's <strong>gradient descent</strong>. The slope tells you which way is uphill; you step the other way:</p>
+
+<div class="eq">w ← w − <span class="hl">learning rate</span> × slope</div>
+
+<figure class="demo wide" id="gd">
+  <div class="demo-label">Demo 7 · A ball looking for the valley</div>
+  <div class="btns"><span class="lbl">knobs</span><button data-m="1" class="on">1 knob</button><button data-m="2">2 knobs</button></div>
+  <div id="gd-wrap"><canvas id="gd-cv" style="cursor:pointer"></canvas><canvas id="gd-cv2" style="cursor:pointer;display:none;max-width:440px;margin:0 auto"></canvas></div>
+  <label class="sl"><span>learn rate</span><input type="range" min="0.01" max="2" step="0.01" value="0.1" id="gd-lr"><output></output></label>
+  <div class="btns"><button class="primary" id="gd-step">step</button><button id="gd-run">▶ run</button><button id="gd-reset">reset</button></div>
+  <div class="readout" id="gd-out"></div>
+  <figcaption><strong>Click anywhere</strong> to drop the ball there. With 1 knob, start on the right at learning rate 0.1: it settles in the shallow valley (a <em>local minimum</em>) and misses the deeper one. Drag the <b>learn rate</b> and the dashed preview shows where the ball will go: try 0.02 (painfully slow), 0.7 (zigzags), 1.2 (bounces forever) and 1.9 (💥). With <strong>2 knobs</strong> the landscape is a map: darker is lower, the arrow is the downhill direction. Try ~0.7 to watch it zigzag across the narrow valley, and anything above ~0.83 to send it flying.</figcaption>
+  <details class="panel" data-math="gd">
+    <summary>∑ Math</summary>
+    <p>The 1-knob landscape and its slope:</p>
+    $$f(w) = 0.08w^4 - 0.55w^2 + 0.25w + 1.2, \qquad f'(w) = 0.32w^3 - 1.1w + 0.25$$
+    <p>With many knobs \(\boldsymbol\theta = (\theta_1, \dots, \theta_m)\) the slope becomes the <strong>gradient</strong>, the vector of partial derivatives, which points straight uphill:</p>
+    $$\nabla L = \left(\frac{\partial L}{\partial \theta_1}, \dots, \frac{\partial L}{\partial \theta_m}\right), \qquad \boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\,\nabla L$$
+    <p>The 2-knob landscape is the same curve along one diagonal direction and a narrow bowl across it: with \(u = 0.8w_1 + 0.6w_2\) and \(s = -0.6w_1 + 0.8w_2\),</p>
+    $$f(w_1, w_2) = f(u) + 1.2\,s^2, \qquad \frac{\partial f}{\partial w_1} = 0.8f'(u) - 1.44\,s, \qquad \frac{\partial f}{\partial w_2} = 0.6f'(u) + 1.92\,s$$
+    <p>Across the bowl the curvature is \(2.4\), so any learning rate above \(2/2.4 \approx 0.83\) makes the zigzag grow instead of shrink: the "💥" threshold is predictable. Real optimizers like <em>momentum</em> and <em>Adam</em> exist mostly to tame this zigzag.</p>
+  </details>
+  <details class="panel py" data-py="gd">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+f  = lambda w: 0.08 * w**4 - 0.55 * w**2 + 0.25 * w + 1.2
+df = lambda w: 0.32 * w**3 - 1.1 * w + 0.25      # the slope (derivative)
+
+# injected from the demo: w0 (ball position), lr (slider)
+w = w0
+trail = [w]
+for step in range(1, 41):
+    w = w - lr * df(w)
+    trail.append(w)
+    if abs(w) > 10:
+        print("diverged! the learning rate is too big")
+        break
+    print(f"step {step:2d}   w = {w:+.4f}   loss = {f(w):.4f}   slope = {df(w):+.4f}")
+    if abs(df(w)) < 1e-4:
+        print("flat: arrived")
+        break
+
+show("trail of w", trail)
+export = {"trail": trail}     # the demo replays this path
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Three lessons from the ball:</p>
+<ol>
+  <li><strong>The learning rate is a balancing act.</strong> Too small and training takes forever; too big and you overshoot and bounce around or fly off.</li>
+  <li><strong>Steps shrink on their own near the bottom</strong>, because the slope flattens out.</li>
+  <li><strong>You can get stuck in a local valley.</strong> With millions of knobs this turns out to be less scary than it looks: in very high dimensions there's almost always <em>some</em> direction that still goes down.</li>
+</ol>
+
+<p>With many knobs it works the same way, one slope per knob, every knob stepping at once. That's exactly what <strong>let it learn</strong> in Demo 2 was doing. For a single neuron the slope has a simple formula (see its ∑ drawer). But for a weight buried inside a hidden layer, how do we get its slope?</p>
+
+<h2 id="passing-the-blame-back-backpropagation">Passing the blame back: backpropagation</h2>
+
+<p><strong>Backpropagation</strong> computes the slope for every weight in the network, no matter how deep. Despite its reputation it's just the <em>chain rule</em> from calculus, applied patiently from the output backward:</p>
+
+<blockquote><p>If A affects B and B affects C, then (how much A affects C) = (how much A affects B) × (how much B affects C).</p></blockquote>
+
+<p>Here's a tiny network: one input, a hidden layer of 1 to 3 neurons, and one output. Press <strong>next</strong> to go forward (black, computing the guess), then backward (red, computing slopes from right to left).</p>
+
+<figure class="demo wide" id="bp">
+  <div class="demo-label">Demo 8 · Backprop, one step at a time</div>
+  <div class="btns"><span class="lbl">hidden neurons</span><button data-k="1" class="on">1</button><button data-k="2">2</button><button data-k="3">3</button>
+  <span class="small" style="margin-left:.6rem">input x = 1.5, true label y = 1</span></div>
+  <div id="bp-graph"></div>
+  <div class="grid2">
+    <div class="controls" id="bp-sliders"></div>
+    <div>
+      <div class="btns"><button class="primary" id="bp-next">next ▶</button><button id="bp-all">show all</button><button id="bp-reset">reset</button><button id="bp-upd" disabled>apply update</button></div>
+      <div class="readout explain" id="bp-explain"></div>
+    </div>
+  </div>
+  <figcaption>Every red number is computed from red numbers to its right, multiplied by a local slope that only needs values from the forward pass. With 2 or 3 hidden neurons, notice that each one gets blamed in proportion to its outgoing weight <code>v</code>. After the backward pass, <strong>apply update</strong> moves every weight downhill (learning rate 0.5); click it a few times and watch the loss fall.</figcaption>
+  <details class="panel" data-math="bp">
+    <summary>∑ Math</summary>
+    <p>Forward, for hidden neurons \(i = 1..k\):</p>
+    $$z_i = w_i x, \quad h_i = \sigma(z_i), \quad z = \sum_i v_i h_i, \quad p = \sigma(z), \quad L = -\log p$$
+    <p>Backward, each line reusing the previous one:</p>
+    $$\frac{\partial L}{\partial z} = p - y$$
+    $$\frac{\partial L}{\partial v_i} = \frac{\partial L}{\partial z}\,h_i, \qquad \frac{\partial L}{\partial h_i} = \frac{\partial L}{\partial z}\,v_i$$
+    $$\frac{\partial L}{\partial z_i} = \frac{\partial L}{\partial h_i}\,h_i(1-h_i), \qquad \frac{\partial L}{\partial w_i} = \frac{\partial L}{\partial z_i}\,x$$
+    <p>For a full network with layers \(\ell = 1..L\), the same pattern in matrix form, where \(\delta^{(\ell)} = \partial L / \partial \mathbf{z}^{(\ell)}\):</p>
+    $$\delta^{(L)} = \mathbf{p} - \mathbf{y}, \qquad \frac{\partial L}{\partial W^{(\ell)}} = \delta^{(\ell)}\,\mathbf{a}^{(\ell-1)\top}, \qquad \frac{\partial L}{\partial \mathbf{b}^{(\ell)}} = \delta^{(\ell)}$$
+    $$\delta^{(\ell-1)} = \big(W^{(\ell)\top}\delta^{(\ell)}\big)\odot f'\big(\mathbf{z}^{(\ell-1)}\big)$$
+    <p>One matrix multiply per layer going backward, just like going forward. So the cost of all gradients is about the cost of one extra forward pass.</p>
+  </details>
+  <details class="panel" data-mat="bp">
+    <summary>▦ Numbers</summary>
+    <p class="small">Every number from the steps above in two tables (all of them, without stepping): the forward pass, then the blame passed back.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="bp">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+# injected from the demo: w (input -> hidden), v (hidden -> output), one per hidden neuron
+x, y = 1.5, 1.0
+w, v = np.array(w, dtype=float), np.array(v, dtype=float)
+
+def loss_fn(w, v):
+    return -np.log(sigmoid(v @ sigmoid(w * x)))
+
+# forward
+z1 = w * x;   h = sigmoid(z1)
+z2 = v @ h;   p = sigmoid(z2)
+L = -np.log(p)
+# backward: the chain rule, right to left
+dz2 = p - y
+dv  = dz2 * h
+dh  = dz2 * v
+dz1 = dh * h * (1 - h)
+dw  = dz1 * x
+print(f"loss {L:.4f}")
+print("backprop    dL/dw =", dw.round(6), "  dL/dv =", dv.round(6))
+
+# sanity check: wiggle each weight a tiny bit and measure (slow, but obviously right)
+eps = 1e-6
+num_dw = [(loss_fn(w + eps * e, v) - loss_fn(w - eps * e, v)) / (2 * eps) for e in np.eye(len(w))]
+num_dv = [(loss_fn(w, v + eps * e) - loss_fn(w, v - eps * e)) / (2 * eps) for e in np.eye(len(v))]
+print("numerical   dL/dw =", np.round(num_dw, 6), "  dL/dv =", np.round(num_dv, 6))
+
+hid = [f"h{i + 1}" for i in range(len(w))]
+show("forward", np.stack([w, z1, h, v], axis=1), rows=hid, cols=["w", "z1", "h", "v"])
+show("p", p); show("L", L)
+show("backward", np.stack([dv, dh, dz1, dw], axis=1), rows=hid, cols=["dL/dv", "dL/dh", "dL/dz1", "dL/dw"])
+show("dL/dw: backprop vs numerical", np.stack([dw, num_dw], axis=1), rows=hid, cols=["backprop", "numerical"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Look at what happened. To get the slope for a <code>w</code> deep inside, we never had to wiggle it and re-run the network. We reused the slope already computed for <code>h</code>, which reused the one for the output. That's the magic: <strong>one forward pass plus one backward pass gives the slope for every single weight</strong>, at a cost of roughly running the network twice. The Python drawer does it the slow way too (wiggle each weight, measure), and the numbers match. With a billion weights, "twice" versus "a billion times" is the difference between possible and impossible.</p>
+
+<p>It also explains the step function's problem: its slope is zero everywhere, so the blame multiplied through it is always zero, and nothing upstream ever learns. Smooth activations let the blame flow.</p>
+
+<p>Put all the pieces together and you have the training loop every neural network on Earth runs, from this page to the largest language models:</p>
+
+<pre class="hl static"><code class="language-python">for step in range(many):
+    batch  = pick_some_examples(data)
+    guess  = network(batch.inputs)                    # 1. forward pass
+    loss   = average_wrongness(guess, batch.answers)  # 2. score it
+    grads  = backprop(loss)                           # 3. slope for every weight
+    for w in network.weights:
+        w -= learning_rate * grads[w]                 # 4. step downhill</code></pre>
+
+<p>Using a random <em>batch</em> each step instead of the whole dataset is called <strong>stochastic gradient descent</strong> (SGD). It's noisier but much cheaper per step, and the noise even helps shake the ball out of shallow valleys.</p>
+
+<h2 id="playground-train-one-yourself">Playground: train one yourself</h2>
+
+<p>Everything at once: a real network with configurable layers, trained with exactly the loop above, in plain JavaScript. The boxes show what each neuron has learned to detect. The 🐍 drawer contains the same network in about 40 lines of NumPy; run it and its trained weights replace the ones in the picture.</p>
+
+<figure class="demo wide" id="pg">
+  <div class="demo-label">Demo 9 · Playground</div>
+  <div class="btns">
+    <span class="lbl">data</span><button data-d="blobs">blobs</button><button data-d="circle" class="on">circle</button><button data-d="xor">XOR</button><button data-d="spiral">spiral</button>
+    <span class="lbl" style="margin-left:.6rem">activation</span><button data-a="tanh" class="on">tanh</button><button data-a="relu">ReLU</button><button data-a="sigmoid">sigmoid</button>
+  </div>
+  <div class="btns">
+    <span class="lbl">hidden layers</span><button data-l="0">0</button><button data-l="1" class="on">1</button><button data-l="2">2</button><button data-l="3">3</button>
+    <span class="lbl" style="margin-left:.6rem">neurons / layer</span><span id="pg-k"></span>
+  </div>
+  <div class="grid2" style="margin-top:.6rem">
+    <div>
+      <div id="pg-net"></div>
+      <div class="legend"><span><span class="dot" style="background:#cc2a41"></span>active / class 1</span><span><span class="dot" style="background:#567c77"></span>negative / class 0</span><span>edge: red +, teal −, thickness = |weight|</span></div>
+    </div>
+    <div>
+      <canvas class="plane" id="pg-cv" style="max-width:none"></canvas>
+      <canvas id="pg-loss" style="margin-top:.5rem"></canvas>
+      <div class="stats"><span>epoch <b id="pg-epoch">0</b></span><span>loss <b id="pg-lossv">–</b></span><span>accuracy <b id="pg-acc">–</b></span><span>knobs <b id="pg-params">–</b></span></div>
+    </div>
+  </div>
+  <label class="sl wide-l" style="margin-top:.6rem"><span>learn rate</span><input type="range" min="0" max="7" step="1" value="4" id="pg-lr"><output></output></label>
+  <label class="sl wide-l"><span>noise</span><input type="range" min="0" max="1" step="0.05" value="0.2" id="pg-noise"><output></output></label>
+  <div class="btns"><button class="primary" id="pg-run">▶ train</button><button id="pg-step">1 epoch</button><button id="pg-reset">reset weights</button>
+    <span class="lbl" style="margin-left:.6rem">speed</span><button data-s="1">1×</button><button data-s="5" class="on">5×</button><button data-s="25">25×</button></div>
+  <details class="panel" data-math="pg">
+    <summary>∑ Math</summary>
+    <p>For layers \(\ell = 1..L\) with activation \(f\) in the hidden layers and a sigmoid at the output, on a mini-batch of \(B\) examples stacked as rows of \(A^{(0)} = X\):</p>
+    $$Z^{(\ell)} = A^{(\ell-1)}W^{(\ell)\top} + \mathbf{b}^{(\ell)}, \qquad A^{(\ell)} = f\big(Z^{(\ell)}\big), \qquad \mathbf{p} = \sigma\big(Z^{(L)}\big)$$
+    $$\Delta^{(L)} = \mathbf{p} - \mathbf{y}, \qquad \frac{\partial L}{\partial W^{(\ell)}} = \frac{1}{B}\,\Delta^{(\ell)\top}A^{(\ell-1)}, \qquad \Delta^{(\ell-1)} = \big(\Delta^{(\ell)}W^{(\ell)}\big)\odot f'\big(Z^{(\ell-1)}\big)$$
+    <p>Weights start random, scaled by \(\sqrt{1/n_\text{in}}\) (\(\sqrt{2/n_\text{in}}\) for ReLU) so signals neither explode nor fade as they pass through layers. Starting all weights at zero would fail: every neuron in a layer would compute the same thing and receive the same update forever.</p>
+  </details>
+  <details class="panel" data-mat="pg">
+    <summary>▦ Numbers</summary>
+    <p class="small">Every weight in the network, layer by layer: row = neuron, column = what it reads from. Watch them change while it trains.</p>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="pg">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+# injected from the demo: X, y (dataset), act, layers, neurons, demo_lr
+X, y = np.array(X), np.array(y, dtype=float)
+sizes = [2] + [neurons] * layers + [1]
+lr, epochs = demo_lr, 300
+acts = {  # (activation, its slope written in terms of its output a)
+    "tanh":    (np.tanh,                         lambda a: 1 - a ** 2),
+    "relu":    (lambda z: np.maximum(0, z),      lambda a: (a > 0).astype(float)),
+    "sigmoid": (lambda z: 1 / (1 + np.exp(-z)),  lambda a: a * (1 - a)),
+}
+f, df = acts[act]
+sigmoid = acts["sigmoid"][0]
+rng = np.random.default_rng(0)
+W = [rng.normal(size=(n_out, n_in)) * np.sqrt((2 if act == "relu" else 1) / n_in)
+     for n_in, n_out in zip(sizes[:-1], sizes[1:])]
+b = [np.zeros(n) for n in sizes[1:]]
+
+def forward(X):
+    A = [X]
+    for l in range(len(W)):
+        Z = A[-1] @ W[l].T + b[l]
+        A.append(sigmoid(Z) if l == len(W) - 1 else f(Z))
+    return A
+
+for epoch in range(epochs + 1):
+    idx = rng.permutation(len(X))
+    for s in range(0, len(X), 16):                   # mini-batches of 16
+        batch = idx[s:s + 16]
+        A = forward(X[batch])
+        delta = (A[-1][:, 0] - y[batch])[:, None]    # output blame: p - y
+        for l in reversed(range(len(W))):
+            gW = delta.T @ A[l] / len(batch)
+            gb = delta.mean(0)
+            if l > 0:
+                delta = (delta @ W[l]) * df(A[l])    # pass blame back (before W changes)
+            W[l] -= lr * gW
+            b[l] -= lr * gb
+    if epoch % 60 == 0:
+        p = forward(X)[-1][:, 0]
+        loss = -np.mean(y * np.log(p + 1e-9) + (1 - y) * np.log(1 - p + 1e-9))
+        print(f"epoch {epoch:4d}   loss {loss:.4f}   accuracy {np.mean((p >= .5) == y):.0%}")
+
+for l in range(len(W)):
+    show(f"W[{l}]", W[l]); show(f"b[{l}]", b[l])
+export = {"sizes": sizes, "W": [m.tolist() for m in W], "b": [v.tolist() for v in b]}
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Some experiments worth running:</p>
+<ol class="todo">
+  <li><strong>circle, 0 hidden layers</strong>: a single neuron again. It draws its best line and gives up around 60%.</li>
+  <li><strong>circle, 1 layer, 3 neurons</strong>: each hidden box becomes a line, and the output combines three lines into a rough triangle around the center.</li>
+  <li><strong>XOR, 1 layer, 2 neurons</strong>: the same shape as Demo 5, found by the computer. Press <em>reset weights</em> a few times; sometimes it gets stuck in a local valley. A third neuron makes it far more reliable. Extra knobs make the landscape friendlier, one reason big networks train surprisingly well.</li>
+  <li><strong>spiral, 2 layers, 8 neurons, tanh</strong>: a genuinely hard shape. Give it time (speed 25×). The second-layer boxes show curvier shapes than the first: features of features.</li>
+  <li><strong>ReLU</strong>: boundaries become polygons made of straight pieces, like the kinks in Demo 4.</li>
+  <li><strong>learning rate 3 or 10</strong>: the loss chart turns into a seismograph. That's the 💥 ball from Demo 7.</li>
+</ol>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>The playground network has a few dozen knobs. Big language models have hundreds of billions. What changes between the two?</p>
+
+<p><strong>What stays exactly the same:</strong> neurons computing weighted sums plus a bias, nonlinear activations, a loss that measures wrongness, backpropagation to get every slope, and gradient descent stepping downhill. The loop above. Really.</p>
+
+<p><strong>What changes:</strong></p>
+<ul>
+  <li><strong>Inputs.</strong> Instead of 2 numbers, an image is thousands of pixel values; text is split into tokens, each turned into a list of numbers (an <em>embedding</em>, itself learned).</li>
+  <li><strong>Outputs.</strong> Instead of one yes/no, a probability for each of many classes, or each possible next token. The loss is still cross-entropy, generalized to many choices.</li>
+  <li><strong>Architecture.</strong> Wiring patterns that bake in useful assumptions: <em>convolutions</em> for images (reuse the same small detector everywhere), <em>attention</em> in transformers (let each word decide which other words to look at). Under the hood, still weighted sums and nonlinearities.</li>
+  <li><strong>Training tricks.</strong> Smarter optimizers (Adam adapts each knob's step size), normalization layers, careful initialization, and regularization so the network learns the pattern instead of memorizing the examples (<em>overfitting</em>).</li>
+  <li><strong>Scale.</strong> More data, more knobs, more GPUs. Much of the progress of the last decade came from running this loop bigger.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Term</th><th>Meaning</th><th>Where you touched it</th></tr>
+  <tr><td>neuron</td><td>weighted sum of inputs plus bias, passed through an activation</td><td>Demo 1</td></tr>
+  <tr><td>layer</td><td>several neurons reading the same inputs; one matrix multiply</td><td>Demos 1, 5</td></tr>
+  <tr><td>weight / bias</td><td>the knobs; what training learns</td><td>Demos 1, 2</td></tr>
+  <tr><td>decision boundary</td><td>where the output is 50/50; a straight line for one neuron</td><td>Demo 2</td></tr>
+  <tr><td>activation</td><td>the nonlinear squash; makes stacking worthwhile</td><td>Demos 3, 4</td></tr>
+  <tr><td>hidden layer</td><td>neurons between input and output that build intermediate features</td><td>Demos 4, 5, 9</td></tr>
+  <tr><td>loss</td><td>one number for "how wrong"; cross-entropy for classification</td><td>Demo 6</td></tr>
+  <tr><td>gradient</td><td>the slope of the loss for each knob</td><td>Demos 7, 8</td></tr>
+  <tr><td>learning rate</td><td>how big a step downhill to take</td><td>Demos 7, 9</td></tr>
+  <tr><td>backpropagation</td><td>chain rule from output back to input; all gradients in one pass</td><td>Demo 8</td></tr>
+  <tr><td>epoch</td><td>one full pass over the training data</td><td>Demo 9</td></tr>
+  <tr><td>SGD</td><td>gradient descent on small random batches</td><td>Demo 9</td></tr>
+</table>
+</div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A neural network is not a brain in a jar. It's a big function made of tiny, boring pieces: multiply, add, bend. What makes it powerful is that every piece is smooth, so the chain rule can tell each of millions of knobs which way to turn to be a little less wrong, and repeating that tiny correction millions of times turns a random function into one that recognizes faces or writes sentences.</p>
+
+<p><strong>Ready to build one yourself?</strong> The companion <a href="../nn.workshop/">workshop</a> walks you through it step by step: pick a challenge (XOR from scratch, fitting a curve, or a deep network for a spiral), write each piece in Python right in the browser, and get instant checks and visualizations of your own code.</p>
+
+<p>If you want to go further: copy the playground's Python into a notebook and train it on handwritten digits (MNIST, 784 inputs instead of 2), then read about convolutions and attention, knowing they're "just" new ways of wiring the same neurons. Happy learning, and may your loss always go down! 🧠📉✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Math by KaTeX, Python by Pyodide. Every number on this page is computed live in your browser.</p>
+
+      <nav class="series" aria-label="AI series"><a class="next" href="/w/nn.workshop/"><small>next →</small>Build a neural network, step by step</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#guess-compare-adjust">Guess, compare, turn the knobs</a></li><li><a href="#a-neuron-is-a-weighted-vote">A neuron is a weighted vote</a></li><li><a href="#what-one-neuron-can-see">What one neuron can see</a></li><li><a href="#the-squash-activation-functions">The squash: activation functions</a></li><li><a href="#many-neurons-one-curve">Many neurons, one curve</a></li><li><a href="#stacking-neurons-hidden-layers">Stacking neurons: hidden layers</a></li><li><a href="#measuring-wrongness-the-loss">Measuring wrongness: the loss</a></li><li><a href="#rolling-downhill-gradient-descent">Rolling downhill: gradient descent</a></li><li><a href="#passing-the-blame-back-backpropagation">Passing the blame back: backpropagation</a></li><li><a href="#playground-train-one-yourself">Playground: train one yourself</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Neural networks, one neuron at a time</a></div>
+      <nav id="TableOfContents"><ul><li><a href="#guess-compare-adjust">Guess, compare, turn the knobs</a></li><li><a href="#a-neuron-is-a-weighted-vote">A neuron is a weighted vote</a></li><li><a href="#what-one-neuron-can-see">What one neuron can see</a></li><li><a href="#the-squash-activation-functions">The squash: activation functions</a></li><li><a href="#many-neurons-one-curve">Many neurons, one curve</a></li><li><a href="#stacking-neurons-hidden-layers">Stacking neurons: hidden layers</a></li><li><a href="#measuring-wrongness-the-loss">Measuring wrongness: the loss</a></li><li><a href="#rolling-downhill-gradient-descent">Rolling downhill: gradient descent</a></li><li><a href="#passing-the-blame-back-backpropagation">Passing the blame back: backpropagation</a></li><li><a href="#playground-train-one-yourself">Playground: train one yourself</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.network%2F&amp;text=Neural&#43;networks%2C&#43;one&#43;neuron&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.network%2F&amp;t=Neural&#43;networks%2C&#43;one&#43;neuron&#43;at&#43;a&#43;time" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.network%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Neural&#43;networks%2C&#43;one&#43;neuron&#43;at&#43;a&#43;time&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Fneural.network%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/neural.network/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

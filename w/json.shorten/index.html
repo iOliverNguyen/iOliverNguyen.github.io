@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortening a JSON log line without breaking it | Oliver Nguyen</title>
+  <meta name="description" content="A log line that&#39;s too long gets split or truncated on its way to your log backend, and a cut JSON line is no longer searchable. An interactive walk through a shortener that keeps every line valid JSON …">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/json.shorten/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="Shortening a JSON log line without breaking it">
+  <meta property="og:description" content="A log line that&#39;s too long gets split or truncated on its way to your log backend, and a cut JSON line is no longer searchable. An interactive walk through a shortener that keeps every line valid JSON …">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/json.shorten/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base_hu_71bd403e3c2e8316.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shortening a JSON log line without breaking it">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-07T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-07T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base_hu_71bd403e3c2e8316.png">
+  <meta name="twitter:title" content="Shortening a JSON log line without breaking it">
+  <meta name="twitter:description" content="A log line that&#39;s too long gets split or truncated on its way to your log backend, and a cut JSON line is no longer searchable. An interactive walk through a shortener that keeps every line valid JSON …">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-12-07T00:00:00Z","datePublished":"2026-12-07T00:00:00Z","description":"A log line that\u0026#39;s too long gets split or truncated on its way to your log backend, and a cut JSON line is no longer searchable. An interactive walk through a shortener that keeps every line valid JSON …","headline":"Shortening a JSON log line without breaking it","image":"https://olivernguyen.io/og/base_hu_71bd403e3c2e8316.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/json.shorten/","url":"https://olivernguyen.io/w/json.shorten/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="/lib/ia/figure.js"></script>
+<script defer src="shorten.js"></script>
+<script defer src="demos.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links">
+      <a href="/w/">Writing</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        Shortening a JSON log line without breaking it ✂️
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-07" itemprop="datePublished">2026-12-07</time>
+          &nbsp;·&nbsp; ~20 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/go/" rel="tag">go</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">Have you ever searched your logs for a request you know failed, found the line, and seen a grey blob of raw text instead of the neat fields you expected? No <code>level</code> to filter on, no <code>trace_id</code> to click. Somewhere between your program and your log backend, the line was cut. And a cut JSON line is not JSON anymore.</p>
+<p class="hook">"Just truncate the long lines" sounds like a one-liner. It isn't: cut at the wrong byte and you break the very thing you were trying to save. Let's build a shortener that keeps every line valid JSON, never goes one byte over its limit, and still keeps the parts you will search for.</p>
+
+<p class="small">Every figure is live. The demos run a JavaScript port of the Go code this page describes, so what you see is what the real thing decides. The playground at the end takes your own log line.</p>
+
+<hr>
+
+<h2 id="split-or-shortened">Split, or shortened</h2>
+
+<figure class="demo bigpic">
+<svg viewBox="0 0 640 262" role="img" aria-label="A 40 KB JSON log line is split by the container runtime into three pieces, none of them valid JSON. Shortened instead, it becomes one valid JSON line under the limit.">
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <text x="20" y="20" font-weight="600">1 · one JSON log line, 40 KB</text>
+    <rect x="20" y="30" width="600" height="24" rx="4" fill="#22272a" opacity="0.72"/>
+    <text x="30" y="46" fill="#fff" font-size="11">{"level":"error","cart":{…</text>
+    <line x1="254" y1="26" x2="254" y2="58" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="494" y1="26" x2="494" y2="58" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="258" y="70" fill="#cc2a41" font-size="11">16 KB</text>
+    <text x="498" y="70" fill="#cc2a41" font-size="11">32 KB</text>
+
+    <text x="20" y="102" font-weight="600">2 · split by the runtime: three lines, none of them JSON</text>
+    <rect x="20" y="112" width="228" height="24" rx="4" fill="#cc2a41" opacity="0.18"/>
+    <rect x="260" y="112" width="228" height="24" rx="4" fill="#cc2a41" opacity="0.18"/>
+    <rect x="500" y="112" width="120" height="24" rx="4" fill="#cc2a41" opacity="0.18"/>
+    <text x="28" y="128" font-size="11">{"level":"error","msg…</text>
+    <text x="268" y="128" font-size="11">…"sku":"MUG-001","qty…</text>
+    <text x="508" y="128" font-size="11">…4f60"}</text>
+    <text x="28" y="152" fill="#6b6b6b" font-size="11">no closing brace</text>
+    <text x="268" y="152" fill="#6b6b6b" font-size="11">no braces at all</text>
+    <text x="508" y="152" fill="#6b6b6b" font-size="11">no opening brace</text>
+
+    <text x="20" y="190" font-weight="600">3 · shortened: one line, valid JSON, under the limit</text>
+    <rect x="20" y="200" width="228" height="24" rx="4" fill="#567c77" opacity="0.3"/>
+    <text x="28" y="216" font-size="11">{"_shorten":"1",…"_":"3 more…"}</text>
+    <line x1="254" y1="196" x2="254" y2="228" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="262" y="216" fill="#cc2a41" font-size="11">the limit</text>
+    <text x="28" y="252" fill="#6b6b6b" font-size="11">level, ts, trace_id, the error: all still there</text>
+  </g>
+</svg>
+</figure>
+
+<p>The fix: make the line fit <em>before</em> it leaves the program, by removing whole pieces of JSON instead of raw bytes, and leave a marker that says what's gone.</p>
+
+<h2 id="why-long-lines-break">Why long lines break: 16 KB chunks and 1 MB caps</h2>
+
+<p>In Kubernetes, your container's stdout goes to the container runtime, which writes it to a file on the node. containerd caps each record in that file at 16 KB. A longer line is written as several records: every piece but the last is tagged <code>P</code> (partial), the last one <code>F</code> (full).</p>
+
+<p>Why 16 KB? The runtime reads stdout through a fixed buffer, so a line with no newline can't eat its memory. Docker chose 16 KB; containerd kept it (<code>max_container_log_line_size</code>). Assume your lines get split.</p>
+
+<pre class="hl static"><code>2026-12-07T09:41:03.120Z stdout P {"level":"error","msg":"checkout failed","cart":{"items":[{"sku":…
+2026-12-07T09:41:03.120Z stdout P …"MUG-001","qty":2},{"sku":"TEE-L-07","qty":1,"note":"size L"},…
+2026-12-07T09:41:03.120Z stdout F …]},"trace_id":"7f3a9c2e5b1d4f60"}</code></pre>
+
+<p>A log collector that understands this format joins the pieces back together; the OpenTelemetry Collector's <code>filelog</code> receiver does it with its <code>container</code> parser. A collector that doesn't ships three lines, and none of them parses. Even joined, the line meets one more limit at the backend: Datadog truncates a log at about 1 MB, and Loki rejects a line longer than its configured maximum. A truncated JSON line is, again, not JSON.</p>
+
+<p>At work, our log pipeline cut lines at 16 KB for a long time, so every service shortened its own lines to a little under that before writing them. Once the collector learned to rejoin the pieces, the real limit became the backend's, and we raised ours to <strong>64 KB</strong>, or <strong>256 KB</strong> for a line that carries a payload worth keeping (more on that below). The numbers changed. The problem didn't: some line will always be bigger than the limit, and when it is, we want to choose what goes.</p>
+
+<h2 id="what-a-good-cut-promises">What a good cut promises</h2>
+
+<p>Before any algorithm, the contract. These are the promises the shortener keeps for every line, and the ones its tests check on every output:</p>
+
+<ul>
+  <li><strong>Valid JSON, always.</strong> A shortened line parses.</li>
+  <li><strong>Never over the limit</strong>, trailing newline included. Not "about 64 KB", not "64 KB plus a short marker". Downstream limits are hard, so ours is too.</li>
+  <li><strong>Searchable.</strong> A shortened line starts with <code>{"_shorten":"1",</code>, so one query finds every line that was cut.</li>
+  <li><strong>Untouched when it fits.</strong> A line under the limit comes out byte for byte the same. Almost every line is small, and pays for one length check.</li>
+  <li><strong>Never lose a log.</strong> If anything goes wrong (invalid input, a bug, a panic), write the original line unchanged, plus one small error line saying what happened.</li>
+  <li><strong>Linear time.</strong> It runs on every oversized line, while the logger holds its lock.</li>
+</ul>
+
+<p>And one softer goal: <strong>keep what matters</strong>. Every cut leaves a marker that says how much is gone: <code> …N more… </code> inside a string (N bytes), <code>"N more…"</code> in an array and <code>"_":"N more…"</code> in an object (N children).</p>
+
+<h2 id="one-function-render-value-budget">One function: render(value, budget)</h2>
+
+<p>The whole algorithm is one recursive function. Given a JSON value and a budget in bytes, it writes the value in <strong>at most</strong> that many bytes:</p>
+
+<pre class="hl static go"><code>// render appends the value s[start:end] in at most budget bytes.
+func (p *renderer) render(start, end, budget int) {
+	s := p.s
+	switch {
+	case end-start &lt;= budget: // fits: copy it as is
+		p.out = append(p.out, s[start:end]...)
+	case s[start] == '"': // a string: head …N more… tail
+		p.renderString(start, end, budget)
+	case s[start] == '{' || s[start] == '[': // a container
+		p.out = append(p.out, s[start])
+		p.renderInner(start, end, budget-2)
+		p.out = append(p.out, s[end-1])
+	default: // a number too long for its budget
+		p.out = appendMore(p.out, `"…`, end-start, ` more…"`)
+	}
+}</code></pre>
+
+<p>It never parses the line into maps and slices. It walks the original bytes, skipping over values to find where each one ends, and copies the parts it keeps. Numbers, <code>true</code>, <code>false</code> and <code>null</code> are atomic: kept whole or not at all. That leaves two real questions: how to cut a string, and how to share a budget between the children of an array or object.</p>
+
+<h2 id="cutting-a-string-on-a-safe-boundary">Cutting a string on a safe boundary</h2>
+
+<p>A string inside a JSON line is bytes, not characters, and several bytes often make one thing. <code>ễ</code> is 3 bytes of UTF-8. <code>\"</code> is a 2-byte escape. <code>&#92;u1ec5</code> is 6 bytes for the same <code>ễ</code>. And an emoji written as escapes, <code>&#92;ud83d&#92;ude0b</code>, is 12 bytes: two <code>\u</code> escapes that only mean something together (a UTF-16 surrogate pair). Cut through any of them and you get a different kind of broken:</p>
+
+<ul>
+  <li>inside an escape: <strong>invalid JSON</strong> (<code>"…Nguy\u1e …"</code> doesn't parse);</li>
+  <li>inside a UTF-8 rune: <strong>invalid UTF-8</strong>, shown as <code>�</code> if you're lucky;</li>
+  <li>between the two halves of a pair: valid JSON, but a <strong>lone surrogate</strong>, which decodes to <code>�</code>.</li>
+</ul>
+
+<p>So the cut works in two steps. First, split what's left after the quotes and the marker into a head and a tail, the head getting the larger half. Then <strong>nudge</strong>: move the head's end left and the tail's start right until neither splits a rune, an escape or a pair. Moving inward only drops bytes, so the budget still holds.</p>
+
+<figure class="demo wide" id="d-str">
+  <div class="demo-label">Demo 1 · Cutting a string</div>
+  <div class="sj-bytes" id="s-bytes" aria-label="The string's bytes, grouped into runes and escapes"></div>
+  <div class="legend"><span><span class="sj-key n"></span>naive cut</span><span><span class="sj-key r"></span>real cut</span><span><span class="dot" style="background:var(--red)"></span>split: an escape, a rune or a pair</span></div>
+  <label class="sl"><span>budget</span><input type="range" id="s-bud" min="18" max="128" value="84" aria-label="string budget in bytes"><output></output></label>
+  <div class="btns"><span class="lbl">a naive cut splits</span><button class="chip" data-b="76">an escape</button><button class="chip" data-b="98">a rune</button><button class="chip" data-b="84">a pair</button><button id="s-reset">↺ 84 bytes</button></div>
+  <div class="readout" id="s-out"></div>
+  <figcaption>Drag the <b>budget</b>. Each box is one character as it sits in the JSON line, with a tick per byte underneath. The <span class="red">red dashed</span> lines are where a cut at exactly half would fall; the solid dark lines are where the real cut lands. When they differ, the box they split turns red and the readout shows what the naive cut would have produced.</figcaption>
+</figure>
+
+<p>Notice that N counts the bytes removed, not the characters, so you always know exactly how much is gone. And the marker sits <em>inside</em> the quotes: the value is still a string, still the same type, so anything that reads the field keeps working.</p>
+
+<p>The checks themselves are tiny. A byte starts a UTF-8 rune unless its top bits are <code>10</code>. A position is inside an escape if an odd run of backslashes ends just before it, or within four bytes after a <code>\u</code>. And it splits a pair if a high surrogate escape (<code>\ud800</code>–<code>\udbff</code>) ends just before it and a low one (<code>\udc00</code>–<code>\udfff</code>) starts there.</p>
+
+<h2 id="arrays-and-objects-keep-both-ends">Arrays and objects: keep both ends</h2>
+
+<p>Now the interesting part. An array of events is too big: which events survive? The first ones tell you how it started. The last ones tell you how it ended: the latest event, the final error in a chain. The middle is usually more of the same. So the shortener keeps children <strong>from both ends, alternately</strong>: the first, the last, the second, the second to last, and so on. Everything in between becomes <strong>one</strong> marker, <code>"N more…"</code>.</p>
+
+<p>A kept child doesn't have to be kept whole. Each child has a <strong>floor</strong>, the least it can be shrunk to (plus its key, in an object):</p>
+
+<ul>
+  <li>a value under 64 bytes is its own floor: an id cut to half an id is useless, so it is kept whole or dropped;</li>
+  <li>a longer string or number can shrink to 64 bytes, just enough for a short head and tail;</li>
+  <li>a longer array or object can shrink to 26 bytes, enough for <code>{"_":"N more…"}</code> with a 10-digit N.</li>
+</ul>
+
+<p>How many children, then? Not as many as their floors allow. A hundred events cut to 64 bytes each is a hundred stubs, none readable. The shortener prefers fewer children, each cut less, and the next section shows how the two choices are made together.</p>
+
+<figure class="demo wide" id="d-arr">
+  <div class="demo-label">Demo 2 · Keeping both ends</div>
+  <div class="btns" id="a-sets"><span class="lbl">array</span><button class="chip on" data-s="mixed">mixed events</button><button class="chip" data-s="ids">many small ids</button><button class="chip" data-s="blobs">a few big blobs</button></div>
+  <div class="sj-rows" id="a-rows"></div>
+  <label class="sl"><span>budget</span><input type="range" id="a-bud" min="16" max="1500" value="260" aria-label="array budget in bytes"><output></output></label>
+  <div class="btns"><button id="a-reset">↺ 260 bytes</button></div>
+  <div class="stats" id="a-stats"></div>
+  <pre class="sj-out" id="a-out"></pre>
+  <figcaption>Pick an array and drag the <b>budget</b> down. <b>Many small ids</b>: whole ids drop from the middle, none shrinks. <b>A few big blobs</b>: all stay, each cut shorter. <b>Mixed events</b> do both. The numbers in circles are the order children are picked in. A bar's outline is the child's full size, the tick is its floor, and the <span class="red">red fill</span> is what it keeps.</figcaption>
+</figure>
+
+<p>Objects work the same way, with one difference: keys are always kept verbatim, only values shrink, and the marker is a member, <code>"_":"N more…"</code>. Every container, at every depth, goes through this same function with whatever budget its parent gave it.</p>
+
+<h2 id="sharing-the-budget-water-filling">Sharing the budget: water-filling</h2>
+
+<p>Suppose for a moment we know which children stay. Each one still needs its own budget. Splitting evenly is wrong in both directions: a 24-byte child doesn't need its fair share, and a 5 KB blob would take its share and still be cut. What we want is for the <strong>biggest children to shrink first</strong> and the small ones not at all.</p>
+
+<p>Picture the children as containers of different heights, and pour the budget in like water. The water rises to a level <em>c</em>, the <strong>cap</strong>. A child shorter than the cap is full: it keeps everything. A child taller than the cap is cut to it. A child's floor is a step at the bottom that is always filled. So we look for the largest cap where</p>
+
+<div class="eq">Σ clamp(<span class="hl">c</span>, floor<sub>i</sub>, size<sub>i</sub>) ≤ budget</div>
+
+<p>The sum only grows as <em>c</em> grows, so a binary search finds it in a few steps. The bytes left over from rounding go one each to the children cut at the cap.</p>
+
+<figure class="demo" id="d-wf">
+  <div class="demo-label">Demo 3 · Water-filling</div>
+  <canvas id="w-cv" tabindex="0" aria-label="Six children as bars of different heights. Drag up or down, or use the arrow keys, to move the water level."></canvas>
+  <label class="sl"><span>budget</span><input type="range" id="w-bud" min="0" max="1" value="0" aria-label="budget in bytes for the six children"><output></output></label>
+  <div class="btns" id="w-sets"><span class="lbl">children</span><button class="chip on" data-s="mixed">six sizes</button><button class="chip" data-s="giant">one giant child</button><button id="w-reset">↺ reset</button></div>
+  <div class="stats" id="w-stats"></div>
+  <figcaption>Drag the <span class="red">water line</span> up and down on the bars, or the <b>budget</b> slider. Children below the line keep everything; the ones above are cut to it. The short tick at the bottom of each bar is its floor, which is always kept. The total never passes the budget. With <b>one giant child</b>, the giant takes the whole cut.</figcaption>
+</figure>
+
+<pre class="hl static go"><code>// waterfill returns per-child budgets summing to at most avail:
+// the largest cap c with Σ clamp(c, floor_i, size_i) &lt;= avail,
+// plus the remainder, one byte each to the children cut at c.
+func waterfill(kept []child, avail int) []int {
+	sum := func(c int) (total int) {
+		for _, k := range kept {
+			total += min(k.size(), max(k.floor(), c))
+		}
+		return total
+	}
+	hi := 0
+	for _, k := range kept {
+		hi = max(hi, k.size())
+	}
+	lo := 0
+	if sum(hi) &gt; avail { // binary search: sum(lo) &lt;= avail &lt; sum(hi)
+		for lo+1 &lt; hi {
+			mid := (lo + hi) / 2
+			if sum(mid) &lt;= avail {
+				lo = mid
+			} else {
+				hi = mid
+			}
+		}
+	} else {
+		lo = hi
+	}
+	extra := avail - sum(lo)
+	alloc := make([]int, len(kept))
+	for i, k := range kept {
+		alloc[i] = min(k.size(), max(k.floor(), lo))
+		if extra &gt; 0 &amp;&amp; alloc[i] == lo &amp;&amp; lo &lt; k.size() {
+			alloc[i]++
+			extra--
+		}
+	}
+	return alloc
+}</code></pre>
+
+<p>Now back to how many children stay. The cap answers that too. A low cap keeps few children, a high cap more. The shortener takes the largest cap that fits, so at 64 KB a list of big children keeps ~180 of them at ~360 bytes each, not a thousand 64-byte stubs.</p>
+
+<details class="panel">
+  <summary>∑ Which children a cap keeps</summary>
+  <p>For a cap <em>c</em>, the shortener walks the children in pick order and keeps one while the floors and commas of those before it, plus 65 bytes, are at most <strong>32·c</strong>. Each kept child gets clamp(<em>c</em>, floor, size), and the shortener takes the largest cap whose children, commas and marker all fit.</p>
+  <p>Why 65? It makes a child's threshold depend only on the children before it, never on its own floor. That matters when a line already shortened is shortened again, as the pre-shorten pass below does: the line no longer holds the first child the earlier pass dropped, but it still knows that child's threshold, so a smaller budget can't bring it back.</p>
+</details>
+
+<p>Nested children keep exactly their share, even when they use less: passing leftovers to a sibling would make one child's budget depend on another's output. Only top-level members, which are few, <strong>carry</strong> unused bytes forward.</p>
+
+<h2 id="not-all-keys-are-equal-field-priorities">Not all keys are equal: field priorities</h2>
+
+<p>Everything so far treats children as equals. The top-level object is different: it's the log line itself, and we know what its keys mean. Losing <code>level</code> or <code>trace_id</code> makes a line unfindable; losing half a request body costs almost nothing. So the top-level members are ranked:</p>
+
+<div class="tablewrap"><table>
+  <tr><th>rank</th><th>keys</th><th>treatment</th></tr>
+  <tr><td><span class="sj-tier p0">P0</span></td><td><code>level</code>, <code>ts</code>, <code>caller</code>, <code>service</code>, <code>trace_id</code>, <code>span_id</code>, <code>request_id</code>, <code>method</code>, <code>path</code>, <code>status_code</code>, …</td><td>kept whole, never dropped. A value over 256 bytes demotes the member to P2: a giant <code>path</code> must not starve the rest</td></tr>
+  <tr><td><span class="sj-tier rs">small</span></td><td>any member under 64 bytes, key included</td><td>kept whole, in order, until they fill an eighth of the budget: <code>user_id</code>, <code>order_id</code> and friends survive whatever else is cut</td></tr>
+  <tr><td><span class="sj-tier p1">P1</span></td><td><code>error</code>, <code>stacktrace</code>, <code>error_*</code>, <code>*_stack</code>, <code>*_error</code></td><td>the evidence: shrunk only once P2 is gone</td></tr>
+  <tr><td><span class="sj-tier p2">P2</span></td><td>everything else</td><td>shrunk and dropped first</td></tr>
+  <tr><td><span class="sj-tier ext">ext</span></td><td><code>msg</code>, <code>sql</code>, <code>req_body</code>, <code>events</code></td><td>the <strong>extended</strong> members: only their floors count toward the 64 KB base; they share the room up to 256 KB by plain water-filling</td></tr>
+</table></div>
+
+<p>The rule that ties them together: find the <strong>least important tier</strong> that fits when everything more important is kept whole and everything less important is dropped. Shrink that tier exactly like a container (both ends, then water-filling), drop the tiers after it, and count every dropped member in one <code>"_":"N more…"</code> at the end. Kept members stay in their original order. Usually that means P0, the small members and the errors come through whole, and only the big payload is cut.</p>
+
+<p>Why extended members? A slow-query log exists to show its SQL, and cutting it to fit 64 KB would defeat the line's purpose. The extra room never leaks to the other members: bytes the extended ones leave unused carry over to the next extended member only.</p>
+
+<figure class="demo wide" id="d-top">
+  <div class="demo-label">Demo 4 · Field priorities</div>
+  <div class="btns" id="t-sets"><span class="lbl">line</span><button class="chip on" data-s="checkout">checkout error</button><button class="chip" data-s="query">slow query</button><button class="chip" data-s="path">giant path</button></div>
+  <div class="sj-rows" id="t-rows"></div>
+  <label class="sl"><span>base</span><input type="range" id="t-bud" min="53" max="3400" value="1400" aria-label="base limit in bytes"><output></output></label>
+  <div class="btns"><label class="chk"><input type="checkbox" id="t-ext" checked> extended room: total = 4 × base</label><button id="t-reset">↺ reset</button></div>
+  <div class="readout small" id="t-status"></div>
+  <pre class="sj-out" id="t-out"></pre>
+  <figcaption>Drag the <b>base</b> limit down. First the P2 payloads shrink and drop, then the error stack, while <span class="sj-tier p0">P0</span> and the small members hold. In the <b>slow query</b>, <code>sql</code> stays whole in the extended room; turn the <b>extended room</b> off and it must fit in the base like everyone else. In the <b>giant path</b>, <code>path</code> is too long for P0 and is cut as P2. All the data is made up.</figcaption>
+</figure>
+
+<p>At the very bottom, with a limit so small that even P0 and the reserved members don't fit, the shortener stops ranking and renders the top level like any other object. The output is still valid and under the limit. The smallest limit it accepts, 53 bytes, is sized for the worst case: <code>{"_shorten":"1","_value":{"_":"N more…"}}</code> with a 10-digit N, plus the newline.</p>
+
+<h2 id="where-it-runs-shorten-scrub-shorten">Where it runs: shorten, scrub, shorten</h2>
+
+<p>The shortener is a writer wrapped around stdout. Our logger (zap) encodes a line, and the line passes through three steps before it's written:</p>
+
+<div class="sj-pipe" role="img" aria-label="zap, then pre-shorten to 128 KB or 384 KB, then the PII scrubber, then shorten to 64 KB or 256 KB, then stdout">
+  <span class="st">zap</span><span class="ar">→</span>
+  <span class="st">pre-shorten<small>128 KB · 384 KB</small></span><span class="ar">→</span>
+  <span class="st">PII scrub</span><span class="ar">→</span>
+  <span class="st on">shorten<small>64 KB · 256 KB</small></span><span class="ar">→</span>
+  <span class="st">stdout</span>
+</div>
+
+<p>Why shorten twice? The PII scrubber runs regular expressions over every line, under the logger's lock. Feed it a 30 MB line and every goroutine that logs waits. So a first pass caps what the scrubber sees. But that first pass must never cut something the final pass would keep: a cut through the middle of an API key leaves two halves that no longer match the key's pattern, and half a secret leaks.</p>
+
+<p>So the first pass gets bigger budgets, 128 KB, or 384 KB for extended lines, and a bigger budget never keeps less. The second pass reads the first pass's markers back as the cuts they stand for: <code> …N more… </code> as N hidden bytes, <code>"N more…"</code> as N dropped children. So it cuts the line just as it would cut the original, and it always re-cuts a shortened line, even one that already fits.</p>
+
+<p>The final pass keeps a single <code>"_shorten":"1"</code> key, so a twice-cut line looks like a once-cut one.</p>
+
+<p>The error path is just as careful. When the input isn't valid JSON, or the shortener panics, or its output fails <code>json.Valid</code>, it writes the original line and one error line before it: what went wrong, plus a stack trace and a sample of the input, each capped at 4,000 bytes after JSON escaping. The error line has its own limit, too.</p>
+
+<h2 id="what-the-first-version-got-wrong">What the first version got wrong</h2>
+
+<p>This is the second version. The first one worked differently (it measured the biggest values first, then removed only those until the line fit), and it taught us two things.</p>
+
+<p><strong>It could cut through an escape.</strong> A cut could land inside a <code>\"</code>, and it had no notion of surrogate pairs at all. Worse, when it found nothing big enough to remove, it cut the raw bytes at the limit. Either way, the output failed the JSON check, so the safety net kicked in and wrote the <em>original</em> line, which the runtime then split. The fallback did exactly what the shortener existed to prevent. Version two checks every cut point against all three kinds of split, and the tests check every output for validity.</p>
+
+<p><strong>Its limit was soft.</strong> Its comment said so: the limit "has some room for extra messages like '1234 more...'". A soft limit under a hard downstream cap is a coin flip. Version two counts every byte, including markers, commas and the newline, before writing it.</p>
+
+<p>The common thread: each bug broke a promise that was implied but not written down. Writing the contract first (valid, never over, unchanged when it fits, never lose a log) and checking it on every output of a fuzz run is what made version two boring in production. Boring is the goal.</p>
+
+<h2 id="playground">Playground</h2>
+
+<p>Here's everything together. Paste a log line of your own, or pick a sample, and drag the limit. The checks under the output are the contract from above, tested on this run.</p>
+
+<figure class="demo wide" id="d-play">
+  <div class="demo-label">Demo 5 · Playground</div>
+  <div class="btns" id="p-samples"><span class="lbl">sample</span><button class="chip on" data-s="checkout">checkout error</button><button class="chip" data-s="query">slow query</button><button class="chip" data-s="events">long events</button><button class="chip" data-s="emoji">emoji and escapes</button><button class="chip" data-s="bad">not JSON</button></div>
+  <textarea class="sj-in" id="p-in" spellcheck="false" rows="7" aria-label="the JSON log line to shorten"></textarea>
+  <label class="sl"><span>base</span><input type="range" id="p-bud" min="53" max="4096" value="900" aria-label="base limit in bytes"><output></output></label>
+  <div class="btns"><label class="chk"><input type="checkbox" id="p-ext" checked> extended room: total = 4 × base</label><button id="p-reset">↺ reset</button></div>
+  <div class="stats" id="p-stats"></div>
+  <pre class="sj-out" id="p-extra" hidden></pre>
+  <pre class="sj-out" id="p-out"></pre>
+  <figcaption>Edit the line or drag the <b>base</b>. The output is what would be written, newline included in the count. Try the <b>not JSON</b> sample to see the error path: the original line goes out unchanged, with one error line before it.</figcaption>
+</figure>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>thing</th><th>what it means</th></tr>
+  <tr><td>render(v, budget)</td><td>write <em>v</em> in at most <em>budget</em> bytes: verbatim if it fits, else cut</td></tr>
+  <tr><td>string cut</td><td>head <code> …N more… </code> tail; keep = budget − 15 − digits(N), where 15 = 2 quotes + <code> …</code> (4) + <code> more… </code> (9), <code>…</code> being 3 bytes; nudge inward off runes, escapes and surrogate pairs</td></tr>
+  <tr><td>floor</td><td>the key plus: the value itself under 64 bytes (kept whole or dropped), 64 for a longer string or number, 26 for a longer container</td></tr>
+  <tr><td>both ends</td><td>pick first, last, second, second to last…; at cap c, keep a child while the floors and commas before it + 65 ≤ 32·c</td></tr>
+  <tr><td>markers</td><td><code>"N more…"</code> in arrays, <code>"_":"N more…"</code> in objects, N = children dropped</td></tr>
+  <tr><td>water-filling</td><td>each kept child gets clamp(c, floor, size); take the largest cap c that fits; biggest children shrink first</td></tr>
+  <tr><td>how many</td><td>many big children: about √(budget / 2) kept (from √(32·budget / 64)), each cut to the cap; at 64 KB, ~180 of ~360 bytes</td></tr>
+  <tr><td>carry</td><td>top-level members only: unused bytes go to the next member of the same kind</td></tr>
+  <tr><td>tiers</td><td>P0 and small members whole; shrink the least important tier that fits, drop the rest</td></tr>
+  <tr><td>extended</td><td><code>msg</code>, <code>sql</code>, <code>req_body</code>, <code>events</code> may grow the line from 64 KB to 256 KB</td></tr>
+  <tr><td>contract</td><td>valid JSON · ≤ limit with the newline · starts with <code>{"_shorten":"1",</code> · unchanged if it fits · original + error line on failure</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A log line too long for the pipe will be cut by someone. If it's the runtime or the backend, it's cut at a byte count, and the JSON breaks. If it's you, you can cut it at the seams: whole runes and escapes inside strings, whole children inside containers, the middle before the ends, the biggest values before the small ones, and the payload before the fields that make the line findable. One recursive function with a byte budget does all of it, and a short written contract keeps it honest.</p>
+
+<p><strong>Paste one of your own oversized log lines into the playground</strong> and see what survives. Then look at what your pipeline does with a line over its limit today: there's a fair chance it's quietly turning your most interesting logs, the big ones with the errors in them, into unsearchable text.</p>
+
+<p>If you want to go further: read how your collector handles partial lines (containerd's CRI log format, and the OpenTelemetry <code>container</code> parser), check your backend's maximum log size, and add one fuzz test to whatever writes your logs: valid JSON in, valid JSON out, never over the limit. Happy logging! ✂️🪵✨</p>
+
+<p class="colophon">Built with plain JavaScript and canvas. Every demo runs a line-by-line JavaScript port of the Go shortener, checked byte for byte against the Go code on a few thousand generated lines at a dozen limits. The demos use small limits so you can see every byte; production uses 64 KB and 256 KB. All example data is made up.</p>
+
+<section class="related" aria-labelledby="related">
+  <h2 id="related">Related</h2>
+  <ul class="post-list"><li class="post-item">
+  <div class="meta"><time datetime="2024-12-26" itemprop="datePublished">2024-12-26</time></div>
+  <span><a href="/w/diff.testing/">The power of diff in testing: SQL queries and mocks</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-20" itemprop="datePublished">2024-12-20</time></div>
+  <span><a href="/w/conveyz/">ezpkg.io/conveyz: Understanding the Implementation of FConvey</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-12" itemprop="datePublished">2024-12-12</time></div>
+  <span><a href="/w/iter.json/">iter.json: A Powerful and Efficient Way to Iterate and Manipulate JSON in Go</a></span>
+</li>
+<li class="post-item">
+  <div class="meta"><time datetime="2024-12-06" itemprop="datePublished">2024-12-06</time></div>
+  <span><a href="/w/namespace.error/">Errors, Errors Everywhere: How We Centralized and Structured Error Handling</a></span>
+</li>
+
+  </ul>
+</section>
+
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#split-or-shortened">Split, or shortened</a></li><li><a href="#why-long-lines-break">Why long lines break: 16 KB chunks and 1 MB caps</a></li><li><a href="#what-a-good-cut-promises">What a good cut promises</a></li><li><a href="#one-function-render-value-budget">One function: render(value, budget)</a></li><li><a href="#cutting-a-string-on-a-safe-boundary">Cutting a string on a safe boundary</a></li><li><a href="#arrays-and-objects-keep-both-ends">Arrays and objects: keep both ends</a></li><li><a href="#sharing-the-budget-water-filling">Sharing the budget: water-filling</a></li><li><a href="#not-all-keys-are-equal-field-priorities">Not all keys are equal: field priorities</a></li><li><a href="#where-it-runs-shorten-scrub-shorten">Where it runs: shorten, scrub, shorten</a></li><li><a href="#what-the-first-version-got-wrong">What the first version got wrong</a></li><li><a href="#playground">Playground</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">Shortening a JSON log line without breaking it</a></div>
+      <nav id="TableOfContents"><ul><li><a href="#split-or-shortened">Split, or shortened</a></li><li><a href="#why-long-lines-break">Why long lines break: 16 KB chunks and 1 MB caps</a></li><li><a href="#what-a-good-cut-promises">What a good cut promises</a></li><li><a href="#one-function-render-value-budget">One function: render(value, budget)</a></li><li><a href="#cutting-a-string-on-a-safe-boundary">Cutting a string on a safe boundary</a></li><li><a href="#arrays-and-objects-keep-both-ends">Arrays and objects: keep both ends</a></li><li><a href="#sharing-the-budget-water-filling">Sharing the budget: water-filling</a></li><li><a href="#not-all-keys-are-equal-field-priorities">Not all keys are equal: field priorities</a></li><li><a href="#where-it-runs-shorten-scrub-shorten">Where it runs: shorten, scrub, shorten</a></li><li><a href="#what-the-first-version-got-wrong">What the first version got wrong</a></li><li><a href="#playground">Playground</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fjson.shorten%2F&amp;text=Shortening&#43;a&#43;JSON&#43;log&#43;line&#43;without&#43;breaking&#43;it" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Fjson.shorten%2F&amp;t=Shortening&#43;a&#43;JSON&#43;log&#43;line&#43;without&#43;breaking&#43;it" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fjson.shorten%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=Shortening&#43;a&#43;JSON&#43;log&#43;line&#43;without&#43;breaking&#43;it&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Fjson.shorten%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/json.shorten/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/w"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

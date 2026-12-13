@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>It learned to say no | Oliver Nguyen</title>
+  <meta name="description" content="Solve dots and boxes exactly, then watch a model learn it from nothing by playing itself, until it discovers the sacrifice that beats every greedy player.">
+  
+  <link rel="canonical" href="https://olivernguyen.io/w/dots.boxes/">
+  <meta name="robots" content="all,follow">
+
+  <meta property="og:site_name" content="Oliver Nguyen">
+  <meta property="og:title" content="It learned to say no">
+  <meta property="og:description" content="Solve dots and boxes exactly, then watch a model learn it from nothing by playing itself, until it discovers the sacrifice that beats every greedy player.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://olivernguyen.io/w/dots.boxes/">
+  <meta property="og:image" content="https://olivernguyen.io/og/base-white_hu_e747b58110ceca79.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="It learned to say no">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-13T00:00:00&#43;00:00">
+  <meta property="article:modified_time" content="2026-12-13T00:00:00&#43;00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://olivernguyen.io/og/base-white_hu_e747b58110ceca79.png">
+  <meta name="twitter:title" content="It learned to say no">
+  <meta name="twitter:description" content="Solve dots and boxes exactly, then watch a model learn it from nothing by playing itself, until it discovers the sacrifice that beats every greedy player.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>(function(){var q=new URLSearchParams(location.search).get("drafts"),v=false;try{if(q!==null){v=q!=="0"&&q!=="false";localStorage.setItem("drafts",v?"1":"0")}else v=localStorage.getItem("drafts")==="1"}catch(e){v=q!==null&&q!=="0"&&q!=="false"}document.documentElement.classList.toggle("hide-drafts",!v)})()</script>
+  <link rel="alternate" type="application/rss+xml" href="https://olivernguyen.io/index.xml" title="Oliver Nguyen">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Oliver Nguyen","url":"https://olivernguyen.io/about/"},"dateModified":"2026-12-13T00:00:00Z","datePublished":"2026-12-13T00:00:00Z","description":"Solve dots and boxes exactly, then watch a model learn it from nothing by playing itself, until it discovers the sacrifice that beats every greedy player.","headline":"It learned to say no","image":"https://olivernguyen.io/og/base-white_hu_e747b58110ceca79.png","inLanguage":"en","mainEntityOfPage":"https://olivernguyen.io/w/dots.boxes/","url":"https://olivernguyen.io/w/dots.boxes/"}</script>
+
+  <link rel="preload" href="/lib/fonts/charis-sil-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/lib/ia/ia.css">
+  <meta name="x-interactive" content="1">
+  <script defer src="/lib/ia/figure.js"></script>
+<script defer src="/lib/ia/challenge.js" data-store="db"></script>
+<script defer src="game.js"></script>
+<script defer src="board.js"></script>
+<script defer src="puzzles.js"></script>
+<script defer src="netresults.js"></script>
+<script defer src="demos.js"></script>
+<script defer src="challenges.js"></script>
+<script defer src="init.js"></script>
+<script defer src="/lib/ia/py.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="content index py4">
+  <main id="main">
+  
+  
+  <nav class="site"><a class="site-name" href="/">Oliver Nguyen</a><span class="site-links"><a href="/ai/">ML/AI</a></span></nav>
+  <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+    <header>
+      
+      <h1 class="posttitle" itemprop="name headline">
+        It learned to say no 🔲
+      </h1>
+      <div class="meta">
+        <div class="postdate">
+          
+          <time datetime="2026-12-13" itemprop="datePublished">2026-12-13</time>
+          &nbsp;·&nbsp; ~35 min
+          &nbsp;·&nbsp; <a class="kind-link" href="/tags/interactive/" title="all interactive pieces"><span class="post-icon"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 10l3.7 10.6 1.9-5.1 5.1-1.9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6.2V3M6.2 10H3M7.3 7.3 5 5M12.7 7.3 15 5M7.3 12.7 5 15"/></svg></span> interactive</a>
+        </div>
+
+        
+        <div class="article-tag">
+          <a class="tag-link" href="/tags/ai/" rel="tag">ai</a>
+        </div>
+        
+
+        
+      </div>
+    </header>
+    <div class="content ia" itemprop="articleBody">
+      <p class="hook">You played dots and boxes at school, on the back of a maths notebook. You took every box you could, because boxes are points. And sometimes you lost to a kid who seemed to give boxes away on purpose. That kid knew a trick.</p>
+<p class="hook">In the <a href="../tiny.gpt/">tiny GPT</a> article, a model learned by copying: here are names, guess the next letter. This time there's nothing to copy. Let's give a model the rules, let it play against itself millions of times with only the score to go on, and see whether it finds the kid's trick by itself.</p>
+
+<p class="small">Every figure is live. The drawers under it show <strong>▦ Numbers</strong> (the values), <strong>∑ Math</strong> (the formulas) and <strong>🐍 Python</strong> (NumPy, running in your browser). Most also have an optional <strong>🎯 Challenge</strong>, checked as you play.</p>
+
+<hr>
+
+<h2 id="play-score-write-back">Play, score, write it back</h2>
+
+<figure class="demo">
+<svg class="idea" viewBox="0 0 640 210" role="img" aria-label="The learning loop: a position, the table's number for each next position, play the best line, write the best value back, repeat for millions of games.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#22272a"/></marker>
+  <marker id="arr" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 L2.5,5 z" fill="#cc2a41"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#22272a">
+    <rect x="10" y="40" width="130" height="86" rx="8" fill="#f8f7f5" stroke="#22272a" stroke-width="1.5"/>
+    <text x="75" y="64" text-anchor="middle" font-weight="600">a position</text>
+    <text x="75" y="84" text-anchor="middle" fill="#6b6b6b">which of the</text>
+    <text x="75" y="100" text-anchor="middle" fill="#6b6b6b">24 lines are</text>
+    <text x="75" y="116" text-anchor="middle" fill="#6b6b6b">drawn</text>
+    <rect x="176" y="40" width="150" height="86" rx="8" fill="#f8f7f5" stroke="#cc2a41" stroke-width="1.5"/>
+    <text x="251" y="64" text-anchor="middle" font-weight="600" fill="#cc2a41">look one move ahead</text>
+    <text x="251" y="84" text-anchor="middle" fill="#6b6b6b">for every line:</text>
+    <text x="251" y="100" text-anchor="middle" fill="#6b6b6b">what does the table</text>
+    <text x="251" y="116" text-anchor="middle" fill="#6b6b6b">say it's worth?</text>
+    <rect x="362" y="40" width="130" height="86" rx="8" fill="#f8f7f5" stroke="#22272a" stroke-width="1.5"/>
+    <text x="427" y="64" text-anchor="middle" font-weight="600">play the best</text>
+    <text x="427" y="84" text-anchor="middle" fill="#6b6b6b">(now and then a</text>
+    <text x="427" y="100" text-anchor="middle" fill="#6b6b6b">random line, to</text>
+    <text x="427" y="116" text-anchor="middle" fill="#6b6b6b">explore)</text>
+    <rect x="528" y="40" width="102" height="86" rx="8" fill="#22272a"/>
+    <text x="579" y="72" text-anchor="middle" font-weight="600" fill="#f2f0ee">the table</text>
+    <text x="579" y="92" text-anchor="middle" fill="#f2f0ee">one number</text>
+    <text x="579" y="108" text-anchor="middle" fill="#f2f0ee">per position</text>
+    <path d="M140,83 L166.8,83" stroke="#22272a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <path d="M326,83 L352.8,83" stroke="#22272a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <path d="M579,126 C579,180 88.9,180 77.8,139.4 L76.6,135" fill="none" stroke="#cc2a41" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+    <text x="327" y="196" text-anchor="middle" fill="#cc2a41">write the best value back into the table, then the next move… for millions of games</text>
+    <path d="M492,83 L518.8,83" stroke="#22272a" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="320" y="24" text-anchor="middle" fill="#6b6b6b">the only teacher: who ends up with more boxes</text>
+  </g>
+</svg>
+<figcaption>The model is a table with one number for every possible board: how many boxes ahead the player to move will finish. It starts at all zeros. Playing against itself fixes the numbers, one position at a time.</figcaption>
+</figure>
+
+<hr>
+
+<h2 id="draw-a-line-take-a-box-the-rules">Draw a line, take a box: the rules</h2>
+
+<p>Two players take turns drawing one line between two neighbouring dots. Draw the fourth side of a box and you win it, <strong>and you must move again</strong>. When every line is drawn, whoever owns more boxes wins. On our 3×3 board there are 24 lines and 9 boxes, so a game is 24 moves long, and 5 boxes wins.</p>
+
+<p>The game is older than it looks: the French mathematician Édouard Lucas wrote it up in the late 1800s as <em>La Pipopipette</em>, crediting students of the École Polytechnique (<a href="https://en.wikipedia.org/wiki/Dots_and_boxes" target="_blank" rel="noopener">history</a>). Let's play a game.</p>
+
+<figure class="demo" id="play">
+  <div class="demo-label">Demo 1 · play a game</div>
+  <div class="btns" id="play-ctl"><span class="lbl">against</span><button class="chip" data-opp="random">random</button><button class="chip on" data-opp="greedy">greedy</button><span class="lbl">first</span><button class="chip on" data-first="you">you</button><button class="chip" data-first="them">them</button><button data-act="new">↺ new game</button></div>
+  <div class="boardwrap" id="play-board"></div>
+  <div class="status" id="play-st"></div>
+  <figcaption>Tap between two dots to draw a line. Your lines and boxes are <span class="red">red</span>, theirs <span class="teal">teal</span>. The <b>greedy</b> player is the classic beginner: it takes a box whenever it can, and otherwise never draws a box's third side.</figcaption>
+  <details class="panel" data-mat="play">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel py" data-py="play">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np
+
+d = np.array(D)            # 24 numbers, one per line: 1 = drawn
+boxes = np.array(BOXES)    # 9 boxes, each a list of its 4 lines
+sides = d[boxes].sum(axis=1)
+print('sides drawn, per box:')
+print(sides.reshape(3, 3))
+
+# a move takes a box if it draws the last side of a box with 3
+takes = [e for e in range(24) if d[e] == 0 and any(sides[b] == 3 and e in boxes[b] for b in range(9))]
+print('lines that take a box right now:', takes)
+show("sides", sides.reshape(3, 3), rows=["row 1", "row 2", "row 3"])
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Against the random player, taking boxes is enough. Against the greedy one it gets harder. Notice what a whole game becomes near the end: every line you could draw gives your opponent a box. The boxes have joined up into <strong>chains</strong>: corridors where taking one box opens the next. Whoever has to open the first long chain usually loses.</p>
+
+<p>A whole board is just 24 yes-or-no facts: which lines are drawn. Look in ▦ Numbers: that's the position as 24 bits, which is also a single number between 0 and 16,777,215. Every 3×3 position has its own number. Remember that: it's how the model will remember things.</p>
+
+<hr>
+
+<h2 id="the-greedy-trap-when-taking-a-box-loses">The greedy trap: when taking a box loses</h2>
+
+<p>The greedy player's rule, "take every box you can", sounds unbeatable. Boxes are points. Here are three positions where it's the losing move. In each, it's <span class="red">your</span> move and boxes are yours for the taking.</p>
+
+<figure class="demo" id="trap">
+  <div class="demo-label">Demo 2 · three puzzles</div>
+  <div class="btns" id="trap-ctl"></div>
+  <p class="setup" id="trap-setup"></p>
+  <div class="boardwrap" id="trap-board"></div>
+  <div class="status" id="trap-st"></div>
+  <figcaption>Play your turn: take boxes or don't, until you draw a line that doesn't complete one. Then we play out the rest perfectly for both sides and tell you the final score. <b>show values</b> labels every line with your final margin (red: you win by that much).</figcaption>
+  <details class="panel" data-mat="trap">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+</figure>
+
+<p>In all three, grabbing everything wins you a few boxes now and hands your opponent a long chain later. The winning move gives boxes away so that your opponent has to <strong>open the next chain for you</strong>. Players call it keeping <em>control</em>, and the move that gives exactly two boxes back with one line is the <em>double-dealing</em> move.</p>
+
+<p>Now the question for the rest of this page: <strong>could a model figure this out without anyone explaining chains or control?</strong> To check, we first need a referee who knows the right answer in every position.</p>
+
+<hr>
+
+<h2 id="perfect-play-just-try-everything">Perfect play: just try everything</h2>
+
+<p>Here is the oldest idea in game-playing programs. To know how good a position is, try every move, and for each one, every reply, all the way to the end of the game. The value of a position is the best of its moves' values. A position with every line drawn is worth 0: no boxes left to fight over.</p>
+
+<p>Written as a rule: let \(V(s)\) be how many boxes ahead the player to move finishes from position \(s\), if both sides play perfectly. Drawing line \(e\) completes \(k_e\) boxes. If it completes some, you move again, so you get those boxes plus whatever the next position is worth <em>to you</em>. If it completes none, your opponent moves next, and what's good for them is bad for you:</p>
+
+$$V(s) = \max_{e}\begin{cases} k_e + V(s+e) & \text{if } k_e > 0 \\ -V(s+e) & \text{if } k_e = 0 \end{cases}$$
+
+<p>A position with more lines drawn is always a bigger number, so we can fill in the answers from the full board backwards: position 16,777,214, then 16,777,213, all the way down to 0, the empty board. That's 16.7 million positions and 24 lines each. Your browser can do it in a few seconds.</p>
+
+<figure class="demo" id="oracle">
+  <div class="demo-label">Demo 3 · the oracle</div>
+  <div class="btns" id="oracle-ctl"><button class="primary" id="oracle-solve">solve 3×3</button><button data-act="best">play the best move</button><button data-act="undo">undo</button><button data-act="reset">↺ empty board</button></div>
+  <div class="prog"><i id="oracle-bar"></i></div><div class="small" id="oracle-prog">16,777,216 positions, waiting</div>
+  <div class="boardwrap" id="oracle-board"></div>
+  <div class="status" id="oracle-st"></div>
+  <figcaption>Press <b>solve</b>, then play both sides. Every undrawn line shows its exact value for the player to move: how many boxes ahead they'll finish if they draw it and both sides then play perfectly. <span class="red">Red</span> is good, <span class="teal">teal</span> bad.</figcaption>
+  <details class="panel" data-mat="oracle">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="oracle">
+    <summary>∑ Math</summary>
+    <p>The value of the line under your pointer (or the best one), from the table of 16.7 million answers:</p>
+    <div class="texlive" id="oracle-tex"></div>
+  </details>
+  <details class="panel py" data-py="oracle">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+from functools import lru_cache
+
+# the same rule on the 2x2 board: 12 lines, 4,096 positions.
+# BOXES2 lists each box's 4 lines. A position is a 12-bit number.
+FULL = (1 << 12) - 1
+
+def gain(drawn, e):          # boxes completed by drawing line e
+    t = drawn | 1 << e
+    return sum(1 for box in BOXES2 if e in box and all(t >> x & 1 for x in box))
+
+@lru_cache(None)
+def V(drawn):                # boxes ahead for the player to move
+    if drawn == FULL:
+        return 0
+    best = -99
+    for e in range(12):
+        if drawn >> e & 1:
+            continue
+        k = gain(drawn, e)
+        best = max(best, k + V(drawn | 1 << e) if k else -V(drawn | 1 << e))
+    return best
+
+print('2x2, first player finishes', V(0), 'boxes ahead')
+print('positions solved:', V.cache_info().currsize)
+openings = [(-V(1 << e)) for e in range(12)]
+print('value of each opening line:', openings)
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Look at the empty board: every opening line says <b>−3</b>. On a 3×3 board, <strong>the second player wins by 3 boxes (6 to 3), whatever the first player does</strong>, if the second player never slips. (On 2×2 it's the other way round: the first player wins 3 to 1. Run the 🐍 drawer to check.)</p>
+
+<p>The solver also measures the trap. Of the 15,061,118 positions where a box can be taken, taking one is the best move in 98.82%. In the other 177,280, every box-taking move is worse than the best refusal. So greedy is right almost always, and it still loses: when one of those 1.18% comes up, near the end of a close game, grabbing can cost the whole game, as the puzzles showed.</p>
+
+<p>Perfect play, then, is a lookup: 16 MB of answers. But nothing here <em>learned</em> anything. The solver walked backwards from the end through every position once. Let's see what happens when we take the answers away.</p>
+
+<hr>
+
+<h2 id="learning-from-its-own-games-the-table">Learning from its own games: the table</h2>
+
+<p>Our model is the simplest one there is: <strong>a table with one number per position</strong>, \(T(s)\), meant to become the value \(V(s)\). It's a real model in the sense of the last two articles: a pile of numbers that decides what to do, learned from experience. It starts knowing nothing: every number is 0.</p>
+
+<p>It learns by playing against itself. At each move it looks one move ahead with its own table, writes the best value it sees into the current position, and plays that move:</p>
+
+$$T(s) \leftarrow \max_{e}\begin{cases} k_e + T(s+e) & k_e > 0 \\ -T(s+e) & k_e = 0 \end{cases}$$
+
+<p>That's the solver's rule, with one difference that changes everything: <strong>the learner only updates the positions its own games reach</strong>, in the order it reaches them. At first the table is all zeros, so every look-ahead is a guess. But the last move of a game sees real boxes. Those true values get written in, and the next game that passes nearby picks them up one step earlier. The news of how games end leaks backwards, one move per visit. Now and then (with chance \(\varepsilon\)) it plays a random line instead, so that it tries moves it doesn't yet think are best.</p>
+
+<p>Researchers call this kind of learning Q-learning, or temporal-difference learning: you learn a guess from your next guess. Ours is the version for a game whose rules you know.</p>
+
+<figure class="demo wide" id="train">
+  <div class="demo-label">Demo 4 · it learns to say no</div>
+  <div class="btns"><button class="primary" id="train-go">▶ train</button><button id="train-reset">↺ forget everything</button></div>
+  <div class="sl"><label for="train-eps">explore ε</label><input type="range" id="train-eps" min="0" max="0.5" step="0.01" value="0.1"><output id="train-eps-v">0.10</output></div>
+  <canvas id="train-cv" role="img" aria-label="training chart"></canvas>
+  <div class="legend" id="train-legend"></div>
+  <div class="status" id="train-st"></div>
+  <div class="small" id="train-st2"></div>
+  <div class="first" id="train-first" hidden>
+    <div class="demo-label">the first time it said no</div>
+    <div class="grid2"><div class="boardwrap small" id="train-replay"></div><div><p id="train-rp"></p><div class="btns"><button data-d="-1">◀ move</button><button data-d="0">the sacrifice</button><button data-d="1">move ▶</button></div></div></div>
+  </div>
+  <figcaption>Press <b>▶ train</b>. The table plays itself, thousands of games a second; every few moments we test it in 200 games against the greedy player and check each of its moves against the solver. Watch the <span class="red">red</span> line: positions where taking a box is a mistake.</figcaption>
+  <details class="panel" data-mat="train">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+  <details class="panel" data-math="train">
+    <summary>∑ Math</summary>
+    <div class="texlive" id="train-tex"></div>
+    <p>\(T\) starts at 0 everywhere. Every value it ever holds is a whole number of boxes, so the table fits in one byte per position: 16 MB.</p>
+  </details>
+  <details class="panel py" data-py="train">
+    <summary>🐍 Python</summary>
+<textarea class="code" spellcheck="false">
+import numpy as np, random
+from functools import lru_cache
+
+# the same learner on the 2x2 board (4,096 positions), checked against the exact answer
+FULL = (1 << 12) - 1
+def gain(s, e):
+    t = s | 1 << e
+    return sum(1 for box in BOXES2 if e in box and all(t >> x & 1 for x in box))
+
+@lru_cache(None)
+def V(s):
+    if s == FULL: return 0
+    return max(gain(s, e) + V(s | 1 << e) if gain(s, e) else -V(s | 1 << e) for e in range(12) if not s >> e & 1)
+
+T = np.zeros(FULL + 1)             # the model: one number per position, all 0
+seen = np.zeros(FULL + 1, bool)
+def q(s, e):                       # what the table says line e is worth
+    k = gain(s, e)
+    return k + T[s | 1 << e] if k else -T[s | 1 << e]
+
+random.seed(1)
+for game in range(GAMES):
+    s = 0
+    while s != FULL:
+        moves = [e for e in range(12) if not s >> e & 1]
+        values = [q(s, e) for e in moves]
+        T[s] = max(values); seen[s] = True           # the update
+        e = random.choice(moves) if random.random() < EPS else moves[int(np.argmax(values))]
+        s |= 1 << e
+
+ok = sum(T[s] == V(s) for s in range(FULL) if seen[s])
+print(f'after {GAMES} games: {seen.sum()} of 4096 positions seen, {ok} of them exactly right')
+print('the table says the empty board is worth', int(T[0]), '· the truth is', V(0))
+# the empty board is learned last: news of how games end has to travel all the way back to move 1
+</textarea>
+    <div class="btns"><button class="primary run">▶ run</button><button class="reset">reset code</button><span class="pystatus small"></span></div>
+    <pre class="pyout"></pre>
+  </details>
+</figure>
+
+<p>Within the first few thousand games, the table refuses its first box on purpose, correctly. Nobody told it about chains. It found that in those positions, its own experience says the grab leads to positions worth less. The replay shows the move and the numbers it was looking at.</p>
+
+<p>Then it takes a while. After about a million games it wins nearly half its games against greedy. By 10 million games (about three minutes in a browser on our laptop; the page trains only while it's open in front of you) it wins more than 95% of them, plays every sacrifice we test right, and agrees with the solver on about 95% of all its moves. Against the perfect player, from the winning seat (moving second) it won all 900 of our test games by exactly 3, as well as the solver itself. From the losing seat it loses by about 5½ boxes, where perfect defence would give up only 3: it knows the winning lines far better than the losing ones. It has seen 9.8 million of the 16.7 million positions by then: by brute force, it has nearly done the solver's job, one game at a time.</p>
+
+<hr>
+
+<h2 id="too-many-positions-and-a-network-that-can-t-count">Too many positions, and a network that can't count</h2>
+
+<p>The table worked because 16.7 million numbers fit in memory. Add one row and one column, and the 4×4 board has 40 lines: 2<sup>40</sup>, about 1.1 trillion positions. That table won't fit on anything you own, and it would take far longer than a lifetime of games to fill it. The 4×5 board took researchers nine days of computing and a 24 GB memo to solve (<a href="https://ojs.aaai.org/index.php/AAAI/article/view/8144" target="_blank" rel="noopener">Barker and Korf, 2012</a>): it's a tie.</p>
+
+<p>A table also can't <em>generalise</em>. Two positions that differ by one far-away line are as unrelated to it as two random numbers. The usual answer is a neural network: feed it the board, let it output a value, and similar boards get similar values for free. So we tried.</p>
+
+<figure class="demo" id="net">
+  <div class="demo-label">measured offline: four players on the same 3×3 positions</div>
+  <div id="net-chart"></div>
+  <figcaption>All rows are graded by the solver on the same positions taken from games between beginners (<a href="_ref/compare.mjs"><code>_ref/compare.mjs</code></a>). The networks were trained in node, not in your browser, on the easiest task we could give them: the solver's exact answers.</figcaption>
+</figure>
+
+<p>Our small network, given the exact right answers to learn from, does no better than the greedy beginner, and gets <strong>no sacrifices</strong> right. Showing it extra counts (how many sides each box has, how many lines are drawn) helps with the ordinary moves, but not with the trick. The sacrifice depends on counting, exactly, the chains on the whole board and who will have to open them. Our network's guesses are off by a box or two, which is exactly the size of the difference it needed to see. A bigger network trained much longer might do better; on a browser-sized budget, ours did not.</p>
+
+<p>This is a well-known weakness, and the best game programs answer it the same way: <strong>let the network guess, and let search check</strong>.</p>
+
+<hr>
+
+<h2 id="counting-instead-of-learning-search">Counting instead of learning: search</h2>
+
+<p>For the 4×4 board, then, we build an opponent that doesn't learn at all. It plays by a rule in the middle of the game, then counts at the end:</p>
+
+<ul>
+  <li><strong>While there's a safe line</strong> (one that hands no box over), it takes any box it can and then draws a safe line. That's a hand-written rule, not something it learned.</li>
+  <li><strong>When every line hands something over</strong>, the endgame has begun. Now it searches every way the game can end, exactly like the solver, but only over the lines that are left. On 4×4 the endgame starts with about 20 lines left, so this is quick.</li>
+</ul>
+
+<p>Two tricks keep the counting fast. It remembers every endgame position it has already counted, for the rest of the game. And when a box can be taken without leaving another box on three sides, it just takes it: we checked against the solver that this is always one of the best moves, in every one of the 13.5 million 3×3 positions where it applies.</p>
+
+<p>On 4×4 this player beats the greedy beginner in 91% of games, in about 20 milliseconds per game. On 3×3, where we can grade it, it wins 86% against greedy but loses to perfect play by almost 4 boxes on average: the fight for control starts before the endgame, where it's only following its rule. The table you trained has no such blind spot, but it only works on boards small enough to list.</p>
+
+<hr>
+
+<h2 id="play-it">Play it</h2>
+
+<figure class="demo" id="arena">
+  <div class="demo-label">Demo 5 · the playground</div>
+  <div class="btns" id="arena-ctl"><span class="lbl">board</span><button class="chip on" data-size="3">3×3</button><button class="chip" data-size="4">4×4</button><span class="lbl">first</span><button class="chip on" data-first="you">you</button><button class="chip" data-first="them">them</button><button data-act="new">↺ new game</button><button id="arena-hint" data-act="hint">show values</button><span id="arena-opp"></span></div>
+  <div class="boardwrap" id="arena-board"></div>
+  <div class="status" id="arena-st"></div>
+  <figcaption>On 3×3, play your trained table, the perfect player, the search player or greedy, with the solver's values as hints if you like. On 4×4 it's the search player: nothing on that board was learned.</figcaption>
+  <details class="panel" data-mat="arena">
+    <summary>▦ Numbers</summary>
+    <div class="mats"></div>
+  </details>
+</figure>
+
+<p>The perfect player, playing second, can't be beaten on 3×3. Playing first, it loses to perfect play by 3, so if you go second and never slip, you win. The hints show you how.</p>
+
+<hr>
+
+<h2 id="from-here-to-the-big-ones">From here to the big ones</h2>
+
+<p>The table that learned from its own games is how this story started in real life. In 1992, Gerald Tesauro's TD-Gammon learned backgammon by playing itself with a temporal-difference rule like ours, and came close to the best human players of its time. Its value function was a small neural network instead of a table, because backgammon has far too many positions to list.</p>
+
+<p>In 2017, AlphaZero learned chess, shogi and Go from the rules alone, by self-play. It does both things this page did separately: a network makes a quick guess about every position, and a search looks ahead from the current one, guided by those guesses. The search fixes the network's counting mistakes, and the network makes the search small enough to finish. That's the step this page does not take.</p>
+
+<p>And today's reasoning language models are trained with the same loop on maths and code: try an answer, get scored on whether it was right, adjust. There's no one to copy, only a score. The trick it finds might be one nobody taught it.</p>
+
+<hr>
+
+<h2 id="cheat-sheet">Cheat sheet</h2>
+
+<div class="tablewrap"><table>
+<tr><th>idea</th><th>formula</th><th>in words</th></tr>
+<tr><td>position</td><td>\(s \in \{0, \dots, 2^{24}-1\}\)</td><td>which of the 24 lines are drawn, as one number</td></tr>
+<tr><td>a move's boxes</td><td>\(k_e\)</td><td>how many boxes line \(e\) completes; if any, you move again</td></tr>
+<tr><td>exact value</td><td>\(V(s) = \max_e \{k_e + V(s+e) \text{ or } -V(s+e)\}\)</td><td>boxes ahead for the player to move, with perfect play</td></tr>
+<tr><td>final score</td><td>\(\text{mine} + (\text{left} + V)/2\)</td><td>what a value means in boxes</td></tr>
+<tr><td>the learner</td><td>\(T(s) \leftarrow \max_e \{k_e + T(s+e) \text{ or } -T(s+e)\}\)</td><td>the same rule, only on positions its own games visit</td></tr>
+<tr><td>exploring</td><td>\(\varepsilon\)</td><td>the chance of a random line instead of the best one</td></tr>
+<tr><td>search</td><td>the solver's rule on the lines left</td><td>counting the endgame exactly instead of learning it</td></tr>
+</table></div>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A model that learns from its own games doesn't need anyone to explain the game. Give it the rules, a score at the end, and a way to remember what it has seen, and the true values leak backwards from the ends of games into the middle. Our table started at all zeros and, within seconds, began refusing boxes in exactly the positions where a refusal wins. Nobody told it about chains or control; those were just the positions where its own experience said the grab was worth less. The catch is memory: a table needs one number per position, and a network that shares what it learns didn't, at our size, learn to count. So for big boards we counted with search instead, which is the half of AlphaZero that doesn't learn.</p>
+
+<p><strong>Try it:</strong> train the table, then play it in the playground. Then go second against the perfect player and win.</p>
+
+<p>If you want to go further: Elwyn Berlekamp's <em>The Dots and Boxes Game</em> explains chains and control for humans; Sutton and Barto's <em>Reinforcement Learning: An Introduction</em> is the classic book on learning from your own games; and the AlphaZero paper shows the network and search working together. Have fun, and refuse a box today. 🔲✨</p>
+
+<p class="small">🎯 <span class="ch-count">challenges</span> · <button class="linkish" onclick="CH.reset()">reset progress</button></p>
+
+<p class="small">Measurements behind every number on this page are in <a href="_ref/measure.txt"><code>_ref/measure.txt</code></a>, with the scripts that produced them.</p>
+
+<p class="colophon">Built with plain JavaScript and SVG. Math by KaTeX, Python by Pyodide. Nothing you do here leaves your browser.</p>
+
+      <nav class="series" aria-label="AI series"><a class="prev" href="/w/model.inside/"><small>← previous</small>What&#39;s inside a model file?</a>
+      </nav>
+      <div class="post-end">
+  <section class="author-box" aria-labelledby="author">
+  <a class="author-avatar" href="/about/" tabindex="-1" aria-hidden="true"><img src="/images/me.webp" width="64" height="96" alt="" loading="lazy"></a>
+  <h2 id="author"><a href="/about/">Oliver Nguyen</a></h2>
+  <p class="author-bio">A software maker / backend engineer working with Go/JS, experimenting with AI, and building fun stuff. I enjoy learning and seeing a better version of myself each day. Occasionally spin off new open source projects. Share knowledge and thoughts during my journey.</p>
+  <div class="author-social">
+<span class="social">
+  
+  <span class="social-icons">
+    <a class="icon" target="_blank" rel="noopener" href="https://github.com/iOliverNguyen" title="GitHub" aria-label="GitHub"><svg class="icon-svg " viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://linkedin.com/in/iOliverNguyen" title="LinkedIn" aria-label="LinkedIn"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://x.com/_OliverNguyen" title="X" aria-label="X"><svg class="icon-svg " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="icon" target="_blank" rel="noopener" href="https://iOliverNguyen.medium.com" title="Medium" aria-label="Medium"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M71.5 305.7c0.599609 5.89941 -1.7002 11.7998 -6.09961 15.7998l-45.1006 54.4004v8.09961h140.2l108.4 -237.7l95.2998 237.7h133.7v-8.09961l-38.6006 -37c-3.2998 -2.5 -5 -6.7002 -4.2998 -10.8008v-272c-0.700195 -4.09961 1 -8.2998 4.2998 -10.7998l37.7002 -37 v-8.09961h-189.7v8.09961l39.1006 37.9004c3.7998 3.7998 3.7998 5 3.7998 10.7998v219.8l-108.7 -275.899h-14.7002l-126.399 275.899v-184.899c-1.10059 -7.80078 1.5 -15.6006 7 -21.2002l50.7998 -61.6006v-8.09961h-144v8l50.7998 61.7002 c5.40039 5.59961 7.90039 13.5 6.5 21.2002v213.8z"/></svg></a>
+    <a class="icon" href="mailto:iOliverNguyen@gmail.com" title="Email" aria-label="Email"><svg class="icon-svg " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a>
+  </span>
+  
+</span>
+
+</div>
+</section>
+
+  <p class="subscribe-line">
+  <span class="subscribe-text">Get new posts by email:</span>
+  <a class="subscribe-btn" href="https://olivernguyen.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+</p>
+
+</div>
+
+    </div>
+  </article>
+
+  </main>
+  
+  
+
+
+
+
+<div id="header-post">
+  <div class="menu-icons">
+    <a id="menu-icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> <span class="icon-text">Back</span></a>
+  </div>
+
+  
+  <div id="header-toc">
+    <nav id="TableOfContents"><ul><li><a href="#play-score-write-back">Play, score, write it back</a></li><li><a href="#draw-a-line-take-a-box-the-rules">Draw a line, take a box: the rules</a></li><li><a href="#the-greedy-trap-when-taking-a-box-loses">The greedy trap: when taking a box loses</a></li><li><a href="#perfect-play-just-try-everything">Perfect play: just try everything</a></li><li><a href="#learning-from-its-own-games-the-table">Learning from its own games: the table</a></li><li><a href="#too-many-positions-and-a-network-that-can-t-count">Too many positions, and a network that can&#39;t count</a></li><li><a href="#counting-instead-of-learning-search">Counting instead of learning: search</a></li><li><a href="#play-it">Play it</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+  </div>
+  
+</div>
+
+<div id="footer-post-container">
+  <div id="footer-post">
+    <div id="toc-footer" class="tog-footer" style="display: none">
+      <div class="toc-header"><a href="#">It learned to say no</a></div>
+      <nav class="toc-nav"><ul><li><a href="#play-score-write-back">Play, score, write it back</a></li><li><a href="#draw-a-line-take-a-box-the-rules">Draw a line, take a box: the rules</a></li><li><a href="#the-greedy-trap-when-taking-a-box-loses">The greedy trap: when taking a box loses</a></li><li><a href="#perfect-play-just-try-everything">Perfect play: just try everything</a></li><li><a href="#learning-from-its-own-games-the-table">Learning from its own games: the table</a></li><li><a href="#too-many-positions-and-a-network-that-can-t-count">Too many positions, and a network that can&#39;t count</a></li><li><a href="#counting-instead-of-learning-search">Counting instead of learning: search</a></li><li><a href="#play-it">Play it</a></li><li><a href="#from-here-to-the-big-ones">From here to the big ones</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+    </div>
+
+    <div id="share-footer" class="tog-footer" style="display: none">
+      <ul class="share-links">
+  <li><a class="icon" href="https://x.com/intent/post?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fdots.boxes%2F&amp;text=It&#43;learned&#43;to&#43;say&#43;no" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg class="icon-svg icon-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+  <li><a class="icon" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Folivernguyen.io%2Fw%2Fdots.boxes%2F&amp;t=It&#43;learned&#43;to&#43;say&#43;no" target="_blank" rel="noopener" title="Submit to Hacker News" aria-label="Submit to Hacker News"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M0 416h448v-448h-448v448zM21.2002 218.8h-0.200195c0.0996094 0.100586 0.200195 0.299805 0.299805 0.400391c0 -0.100586 0 -0.299805 -0.0996094 -0.400391zM239.2 164.9l80.7998 155.1h-34.7998c-54.7998 -101.2 -48.2998 -98.5996 -60.6006 -125.6 c-10.0996 24.3994 -6.7998 27.2998 -59.2998 125.6h-37.2998l79.7998 -153.3v-102.7h31.4004v100.9z"/></svg></a></li>
+  <li><a class="icon" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Folivernguyen.io%2Fw%2Fdots.boxes%2F" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"/></svg></a></li>
+  <li><a class="icon" href="mailto:?subject=It&#43;learned&#43;to&#43;say&#43;no&amp;body=https%3A%2F%2Folivernguyen.io%2Fw%2Fdots.boxes%2F" title="Share by email" aria-label="Share by email"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"/></svg></a></li>
+  <li><a class="icon js-copy-link" href="https://olivernguyen.io/w/dots.boxes/" title="Copy link" aria-label="Copy link"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M326.612 262.609c59.7471 -59.8096 58.9268 -155.698 0.359375 -214.591c-0.109375 -0.119141 -0.239258 -0.25 -0.359375 -0.369141l-67.2002 -67.2002c-59.2705 -59.2705 -155.699 -59.2627 -214.96 0c-59.2705 59.2598 -59.2705 155.7 0 214.96l37.1055 37.1055 c9.84082 9.84082 26.7861 3.30078 27.2939 -10.6055c0.648438 -17.7227 3.82617 -35.5273 9.69043 -52.7207c1.98633 -5.82227 0.567383 -12.2627 -3.7832 -16.6123l-13.0869 -13.0869c-28.0254 -28.0264 -28.9053 -73.6602 -1.15527 -101.96 c28.0244 -28.5791 74.0859 -28.749 102.325 -0.510742l67.2002 67.1904c28.1914 28.1914 28.0732 73.7568 0 101.83c-3.70117 3.69434 -7.42871 6.56348 -10.3408 8.56934c-3.66504 2.51562 -6.77734 8.16309 -6.94727 12.6055 c-0.395508 10.5674 3.34766 21.4561 11.6982 29.8057l21.0537 21.0557c5.52148 5.52051 14.1826 6.19922 20.584 1.73047c6.08301 -4.24707 15.2764 -11.9512 20.5225 -17.1963zM467.547 403.551c59.2705 -59.2598 59.2705 -155.7 -0.000976562 -214.959l-37.1055 -37.1055 c-9.84082 -9.83984 -26.7852 -3.30078 -27.2939 10.6055c-0.648438 17.7227 -3.82617 35.5273 -9.69043 52.7217c-1.98633 5.82129 -0.567383 12.2617 3.7832 16.6113l13.0869 13.0869c28.0264 28.0264 28.9053 73.6602 1.15527 101.96 c-28.0254 28.5791 -74.0869 28.749 -102.325 0.510742l-67.2002 -67.1904c-28.1914 -28.1914 -28.0732 -73.7568 0 -101.83c3.70117 -3.69434 7.42871 -6.56348 10.3408 -8.56934c3.66504 -2.51562 6.77734 -8.16309 6.94727 -12.6055 c0.395508 -10.5674 -3.34766 -21.4561 -11.6982 -29.8057l-21.0537 -21.0557c-5.52051 -5.51953 -14.1826 -6.19922 -20.584 -1.73047c-6.08203 4.24609 -15.2754 11.9502 -20.5215 17.1953c-59.7471 59.8096 -58.9258 155.698 -0.359375 214.591 c0.109375 0.119141 0.239258 0.25 0.359375 0.369141l67.2002 67.2002c59.2705 59.2705 155.699 59.2627 214.96 0z"/></svg></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+      <a id="home" class="icon" href="/ai/"><svg class="icon-svg icon-lg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M34.5195 208.97l194.351 194.34c9.37012 9.37012 24.5703 9.37012 33.9395 0l22.6709 -22.6699c9.35938 -9.35938 9.36914 -24.5195 0.0390625 -33.8994l-154.029 -154.74l154.02 -154.75c9.33984 -9.37988 9.32031 -24.54 -0.0400391 -33.9004l-22.6699 -22.6699 c-9.37012 -9.37012 -24.5693 -9.37012 -33.9395 0l-194.341 194.351c-9.36914 9.37012 -9.36914 24.5693 0 33.9395z"/></svg> Back</a>
+      <a id="toc" class="icon " href="#" data-toggle="toc-footer"><svg class="icon-svg icon-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M80 80c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM80 400c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64 c0 8.83203 7.16797 16 16 16h64zM80 240c8.83203 0 16 -7.16797 16 -16v-64c0 -8.83203 -7.16797 -16 -16 -16h-64c-8.83203 0 -16 7.16797 -16 16v64c0 8.83203 7.16797 16 16 16h64zM496 64c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320 c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 384c8.83203 0 16 -7.16797 16 -16v-32c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320zM496 224c8.83203 0 16 -7.16797 16 -16v-32 c0 -8.83203 -7.16797 -16 -16 -16h-320c-8.83203 0 -16 7.16797 -16 16v32c0 8.83203 7.16797 16 16 16h320z"/></svg> TOC</a>
+      <a id="share" class="icon " href="#" data-toggle="share-footer"><svg class="icon-svg icon-lg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 448) scale(1 -1)" d="M352 128c53.0186 0 96 -42.9814 96 -96s-42.9814 -96 -96 -96s-96 42.9814 -96 96v0.0283203c0 5.8125 1.01953 15.1367 2.27637 20.8125l-102.486 64.0537c-16.4033 -13.0752 -37.1816 -20.8945 -59.79 -20.8945c-53.0186 0 -96 42.9814 -96 96s42.9814 96 96 96 c22.6084 0 43.3867 -7.81934 59.79 -20.8945l102.486 64.0537c-1.48633 6.71094 -2.27637 13.6826 -2.27637 20.8408c0 53.0186 42.9814 96 96 96s96 -42.9814 96 -96s-42.9814 -96 -96 -96c-22.6084 0 -43.3867 7.81934 -59.79 20.8965l-102.486 -64.0547 c1.25684 -5.68359 2.27637 -15.0205 2.27637 -20.8408c0 -5.82129 -1.01953 -15.1582 -2.27637 -20.8418l102.486 -64.0537c16.4033 13.0752 37.1816 20.8945 59.79 20.8945z"/></svg> Share</a>
+    </div>
+  </div>
+</div>
+
+
+
+  <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy; 2026 Oliver Nguyen.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

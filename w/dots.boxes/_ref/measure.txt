@@ -1,0 +1,59 @@
+# dots.boxes prototype measurements (node, laptop CPU), 2026-12-03
+
+## exact solve (_ref/solve.mjs)
+1×2 draw · 2×2 first player +2 (8/12 openings optimal) · 2×3 first player −2 · 3×3 first player −3, all 24 openings equal; 3×3 solve 2.1 s, Int8Array 16 MB
+3×3: 15,061,118 positions have a box to take; taking one is optimal in 98.82%; refusing is strictly better in 177,280 (1.18%)
+
+## learner T as the page runs it: game.js DB.table (Int8, eps 0.1), _ref/learn.mjs, seeds 1/2/3
+(the earlier Float32 prototype _ref/table.mjs agrees; its "visited" was a sampled estimate)
+first correct sacrifice in self-play: game 3636
+games    10000   0s visited 0.14M | vs greedy: win 17% margin -4.04 optimal 60.8% sacrifices 1/42 | vs perfect: win 3% margin -5.87 optimal 74.3% sacrifices 0/0
+games    30000   0s visited 0.35M | vs greedy: win 19% margin -3.38 optimal 63.7% sacrifices 13/39 | vs perfect: win 4% margin -5.85 optimal 74.2% sacrifices 0/0
+games   100000   1s visited 0.92M | vs greedy: win 26% margin -2.91 optimal 65.5% sacrifices 26/42 | vs perfect: win 5% margin -5.39 optimal 77.0% sacrifices 0/0
+games   300000   2s visited 2.04M | vs greedy: win 32% margin -2.29 optimal 68.3% sacrifices 49/57 | vs perfect: win 7% margin -5.10 optimal 78.5% sacrifices 0/0
+games  1000000   8s visited 4.37M | vs greedy: win 52% margin -0.59 optimal 72.4% sacrifices 82/86 | vs perfect: win 7% margin -4.84 optimal 79.5% sacrifices 0/0
+games  3000000  24s visited 7.72M | vs greedy: win 71% margin 1.48 optimal 78.2% sacrifices 124/135 | vs perfect: win 12% margin -4.45 optimal 81.6% sacrifices 2/3
+games 10000000  76s visited 9.77M | vs greedy: win 95% margin 4.15 optimal 95.0% sacrifices 188/188 | vs perfect: win 50% margin -1.28 optimal 95.5% sacrifices 1/1
+first correct sacrifice in self-play: game 4601
+games    10000   0s visited 0.14M | vs greedy: win 15% margin -4.23 optimal 60.8% sacrifices 1/36 | vs perfect: win 3% margin -5.78 optimal 74.6% sacrifices 0/0
+games    30000   0s visited 0.35M | vs greedy: win 20% margin -3.51 optimal 63.1% sacrifices 18/49 | vs perfect: win 3% margin -5.71 optimal 74.6% sacrifices 0/0
+games   100000   1s visited 0.92M | vs greedy: win 29% margin -2.64 optimal 66.2% sacrifices 26/45 | vs perfect: win 4% margin -5.60 optimal 75.8% sacrifices 0/0
+games   300000   2s visited 2.04M | vs greedy: win 35% margin -2.18 optimal 68.1% sacrifices 45/56 | vs perfect: win 5% margin -5.07 optimal 78.2% sacrifices 0/0
+games  1000000   8s visited 4.37M | vs greedy: win 46% margin -0.97 optimal 72.4% sacrifices 67/73 | vs perfect: win 5% margin -5.01 optimal 79.3% sacrifices 0/0
+games  3000000  24s visited 7.73M | vs greedy: win 76% margin 2.05 optimal 79.2% sacrifices 143/152 | vs perfect: win 12% margin -4.24 optimal 82.6% sacrifices 5/6
+games 10000000  76s visited 9.78M | vs greedy: win 96% margin 4.26 optimal 94.7% sacrifices 190/190 | vs perfect: win 50% margin -1.21 optimal 95.5% sacrifices 0/0
+first correct sacrifice in self-play: game 6091
+games    10000   0s visited 0.14M | vs greedy: win 18% margin -3.69 optimal 61.8% sacrifices 0/38 | vs perfect: win 2% margin -5.98 optimal 73.2% sacrifices 0/0
+games    30000   0s visited 0.35M | vs greedy: win 21% margin -3.46 optimal 63.9% sacrifices 17/39 | vs perfect: win 3% margin -5.84 optimal 74.5% sacrifices 0/0
+games   100000   1s visited 0.92M | vs greedy: win 27% margin -2.79 optimal 66.0% sacrifices 27/42 | vs perfect: win 4% margin -5.56 optimal 75.8% sacrifices 0/0
+games   300000   2s visited 2.05M | vs greedy: win 34% margin -2.11 optimal 69.1% sacrifices 40/41 | vs perfect: win 5% margin -5.31 optimal 76.7% sacrifices 0/0
+games  1000000   8s visited 4.37M | vs greedy: win 49% margin -0.73 optimal 72.6% sacrifices 85/85 | vs perfect: win 7% margin -4.87 optimal 79.5% sacrifices 1/1
+games  3000000  24s visited 7.73M | vs greedy: win 72% margin 1.82 optimal 79.0% sacrifices 149/157 | vs perfect: win 11% margin -4.52 optimal 81.3% sacrifices 1/2
+games 10000000  76s visited 9.77M | vs greedy: win 97% margin 4.31 optimal 94.7% sacrifices 175/175 | vs perfect: win 50% margin -1.23 optimal 95.4% sacrifices 1/1
+
+## search player (game.js DB.searchPlayer), _ref/search.mjs
+middle game: take boxes, never give one (hand rule); endgame (no safe move left): exact search, capture pruning, memo kept all game
+pruning rule "a capture that leaves no box with 3 sides is optimal": applies in 90.0% of 15,061,118 3×3 capture positions, wrong in 0 (_ref/prune.mjs)
+3×3: search vs greedy wins 86% (margin +3.26); vs perfect wins 5% (margin −3.80): it loses the fight for control before the endgame
+3×3: perfect vs greedy 97% (+4.36); greedy vs random 100% (+7.58)
+4×4: endgame starts with median 20, max 23 undrawn edges; search vs greedy wins 91% (+6.75), 21 ms/game, 2646 endgame searches, 0 gave up, largest memo 258,187
+4×4: greedy vs random 100% (+14.37)
+
+## learner A: MLP value net (_ref/train.mjs)
+raw 24 edges, TD self-play 5k games: no progress (optimal in play 65%, sacrifices 0%, RMSE vs exact 3.3 ≈ predicting 0)
+raw 24 edges, SUPERVISED on exact values, 400k steps: RMSE 3.17 (zero-predictor 3.50), optimal 68%, sacrifices 0%
+edges + per-box side counts + edge count one-hot, SUPERVISED 400k: RMSE 2.16, optimal 80%, sacrifices 0%
+=> OUR small MLP (no sweep, browser-sized budget) could not resolve the 1–2 box differences that decide sacrifices; exact counting of chains is the hard part
+
+## one test set, four players (_ref/compare.mjs -> netresults.js): 4,201 positions from greedy-vs-greedy games, 74 sacrifices
+greedy beginner 69.7% optimal, 0% sacrifices · MLP raw edges (supervised on exact V, 400k) 67.2%, 0% · MLP + counts 80.6%, 0% · table after 10M games 91.1%, 100%
+
+## in the browser (headless Chrome, laptop), index.html
+solve 3×3: 2.9 s · training ~66k games/s; first sacrifice game 3,636 (seed 1); 10M games: 133.8 s of compute (202 s wall),
+  wins vs greedy 98% (200 games), optimal 95%, sacrifices 100%, 9,782,773 positions seen (58.3%)
+playground: going second with the solver's best moves beats the perfect player 6–3; 4×4 search ~0–1 ms per endgame move
+Python drawer (2×2 table, 30,000 games): CPython 2.7 s, learns V(empty) = 2
+
+## table after 10M games vs the perfect player, per seat (_ref/seats.mjs), 300 games per seat, seeds 1/2/3
+moving second (winning seat): 300/300 wins each seed, margin exactly +3.00 (= perfect)
+moving first (losing seat): 0/300 wins, margin −5.51 / −5.45 / −5.53 (perfect defence: −3)
